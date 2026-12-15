@@ -1,0 +1,31 @@
+# Setup Guide
+
+Open the Start Menu shortcut to configure the game before launch. The launcher saves settings to `Aob-Audio-Update.ini`.
+
+## Recommended profile
+
+- Renderer: **OpenGL**
+- Window: **1920×1080**
+- Aspect: **Fit** to preserve the original image proportions
+- Internal resolution: **75%**
+- Frame generation: **Off**
+
+Higher internal resolution values improve rendering detail at a higher GPU cost. The 150% and 200% options can be demanding. Use Fit for undistorted output; Stretch fills an ultrawide screen but distorts the image, while Crop trims the top/bottom or sides as needed.
+
+## Ultrawide
+
+Select **3440×1440** for 21:9 or **5120×1440** for 32:9. Choose Fit, Crop, or Stretch to set how the original 16:9 image is presented.
+
+## Controller
+
+Connect the controller before starting the game. Xbox controller input over Bluetooth was confirmed on the development PC.
+
+## Frame generation
+
+Lossless Scaling frame generation requires the separately installed Lossless Scaling app and its `Lossless.dll`. Set the DLL path in the launcher if automatic detection does not find it. Leave this option disabled if it adds stutter, latency, or instability. DLSS and FSR are not part of this release.
+
+## Troubleshooting
+
+- If the game cannot find its data, reinstall and select the `Aob-Audio-Update_code.dll` that has the matching `Aob-Audio-Update_data` folder beside it.
+- If rendering flickers or the game slows down, restore OpenGL, 75% internal resolution, and frame generation off.
+- Review `Aob-Audio-Update.log` in the installation folder if startup fails.
