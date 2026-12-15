@@ -1,5 +1,10 @@
 # Changelog
 
+## RecompLauncher support (next portable release)
+- Added Easy Setup for prepared SwitchRecomp output folders, with the selected game files and saves stored in RecompLauncher's managed data directory.
+- Added a portable Windows x64 archive builder and settings exposed through the RecompLauncher game page.
+- Direct `.nup`, `.nsp`, and `.xci` setup remains unsupported; the current integration requires an already prepared SwitchRecomp output folder.
+
 ## Release 1.0
 
 - Packaged the stable local SwitchRecomp build as a Windows x64 BYO-game-files installer.

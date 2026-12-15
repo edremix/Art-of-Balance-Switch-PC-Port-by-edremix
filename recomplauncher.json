@@ -1,0 +1,153 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "edremix/Art-of-Balance-Switch-PC-Port-by-edremix",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your prepared SwitchRecomp output folder",
+      "help": "Choose the folder containing Aob-Audio-Update_code.dll and its matching Aob-Audio-Update_data\\romfs folder. This release does not build from .nup, .nsp, or .xci files.",
+      "formats": [{ "type": "folder" }],
+      "check": { "file": "Aob-Audio-Update_code.dll" }
+    }
+  ],
+  "start": {
+    "program": ["AobRecompLauncher.exe"],
+    "args": ["--play", "--data={data}"]
+  },
+  "prepare": {
+    "program": ["AobRecompLauncher.exe"],
+    "args": ["--prepare", "--game={input:game}", "--data={data}"],
+    "label": "Preparing your game files",
+    "done": ["{data}/prepare.done"],
+    "keeps_copy": true
+  },
+  "folders": {
+    "game": [{ "path": "{data}/game-files" }]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{install}/Aob-Audio-Update.ini" }],
+      "new": {
+        "Display/docked": "1",
+        "Display/fullscreen": "0",
+        "Display/window_resolution": "1920x1080",
+        "Display/aspect_mode": "fit",
+        "Display/language": "1",
+        "Controls/mouse_right_stick": "0",
+        "Controls/mouse_sensitivity": "1.00",
+        "Graphics/resolution": "0.75",
+        "Graphics/dynamic_resolution": "0",
+        "Graphics/renderer": "opengl",
+        "Graphics/anisotropy": "0",
+        "Graphics/sharpen": "0",
+        "Performance/fps_limit": "1",
+        "Performance/forced_vsync": "0",
+        "Performance/shader_thread": "0",
+        "Frame generation/lsfg": "0",
+        "Frame generation/lsfg_target": "60",
+        "Frame generation/lsfg_multiplier": "2",
+        "Frame generation/lsfg_flow": "0.5",
+        "Frame generation/lsfg_resolution": "720",
+        "Audio/audio_slowdown": "1",
+        "Audio/aob_music_volume": "0.45",
+        "Debug/game_code_path": "",
+        "Debug/game_data_path": ""
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "window_resolution",
+      "label": "Window resolution",
+      "group": "Display",
+      "choices": [
+        { "label": "1280 × 720", "set": { "Display/window_resolution": "1280x720" } },
+        { "label": "1920 × 1080", "set": { "Display/window_resolution": "1920x1080" } },
+        { "label": "2560 × 1440", "set": { "Display/window_resolution": "2560x1440" } },
+        { "label": "3440 × 1440 (21:9)", "set": { "Display/window_resolution": "3440x1440" } },
+        { "label": "5120 × 1440 (32:9)", "set": { "Display/window_resolution": "5120x1440" } }
+      ],
+      "defaults": { "Display/window_resolution": "1920x1080" }
+    },
+    {
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "group": "Display",
+      "choices": [
+        { "label": "Fit (no distortion)", "set": { "Display/aspect_mode": "fit" } },
+        { "label": "Crop", "set": { "Display/aspect_mode": "crop" } },
+        { "label": "Stretch", "set": { "Display/aspect_mode": "stretch" } }
+      ],
+      "defaults": { "Display/aspect_mode": "fit" }
+    },
+    {
+      "id": "internal_resolution",
+      "label": "Internal resolution",
+      "help": "Higher values use more GPU time.",
+      "group": "Graphics",
+      "choices": [
+        { "label": "75% (recommended)", "set": { "Graphics/resolution": "0.75" } },
+        { "label": "100%", "set": { "Graphics/resolution": "1.0" } },
+        { "label": "125%", "set": { "Graphics/resolution": "1.25" } },
+        { "label": "150%", "set": { "Graphics/resolution": "1.5" } },
+        { "label": "200%", "set": { "Graphics/resolution": "2.0" } }
+      ],
+      "defaults": { "Graphics/resolution": "0.75" }
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "group": "Graphics",
+      "choices": [
+        { "label": "OpenGL (recommended)", "set": { "Graphics/renderer": "opengl" } },
+        { "label": "Vulkan (experimental)", "set": { "Graphics/renderer": "vulkan_native" } }
+      ],
+      "defaults": { "Graphics/renderer": "opengl" }
+    },
+    {
+      "id": "dynamic_resolution",
+      "label": "Dynamic resolution",
+      "help": "Lowers internal resolution when the GPU falls behind.",
+      "group": "Graphics",
+      "choices": [
+        { "label": "Off", "set": { "Graphics/dynamic_resolution": "0" } },
+        { "label": "On", "set": { "Graphics/dynamic_resolution": "1" } }
+      ],
+      "defaults": { "Graphics/dynamic_resolution": "0" }
+    },
+    {
+      "id": "audio_slowdown",
+      "label": "Smooth audio when performance drops",
+      "group": "Audio",
+      "choices": [
+        { "label": "Off", "set": { "Audio/audio_slowdown": "0" } },
+        { "label": "On", "set": { "Audio/audio_slowdown": "1" } }
+      ],
+      "defaults": { "Audio/audio_slowdown": "1" }
+    },
+    {
+      "id": "music_volume",
+      "label": "Background music volume",
+      "group": "Audio",
+      "slider": { "key": "Audio/aob_music_volume", "min": 0, "max": 1, "step": 0.05, "format": "%.2f" },
+      "defaults": { "Audio/aob_music_volume": "0.45" }
+    },
+    {
+      "id": "frame_generation",
+      "label": "Lossless Scaling frame generation",
+      "help": "Requires Lossless Scaling. Can add latency or stutter; off is recommended.",
+      "group": "Frame generation",
+      "choices": [
+        { "label": "Off", "set": { "Frame generation/lsfg": "0" } },
+        { "label": "On", "set": { "Frame generation/lsfg": "1" } }
+      ],
+      "defaults": { "Frame generation/lsfg": "0" }
+    }
+  ],
+  "saves": ["{data}/game-files/Aob-Audio-Update_data/save/user"]
+}
+

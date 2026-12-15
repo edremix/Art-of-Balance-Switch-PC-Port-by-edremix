@@ -1,5 +1,7 @@
 # Art of Balance Switch PC-Port by edremix
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 **Release 1.0 · Windows x64 · HD/PC version · no game ROM included**
 
 A community-made Windows PC port based on a native SwitchRecomp build of *Art of Balance*. This release adds a configurable PC presentation while keeping the original puzzle rules and game timing.
@@ -44,6 +46,12 @@ The 16:9 images are direct captures from the running PC port. The ultrawide imag
 Download `Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe` from the [GitHub Releases](../../releases) page. During installation, select `Aob-Audio-Update_code.dll` from a prepared SwitchRecomp output folder; the matching `Aob-Audio-Update_data` folder with its `romfs` subfolder must be beside it.
 
 See [Installation Guide](Installation%20Guide.md) and [Setup Guide](Setup%20Guide.md).
+
+## RecompLauncher
+
+The portable Windows x64 release archive includes `recomplauncher.json`. In RecompLauncher, choose your already prepared SwitchRecomp output folder; setup copies the matching code module and game data into the launcher's managed game folder, and saves stay there. This project currently accepts prepared SwitchRecomp output only. It does not prepare a game from `.nup`, `.nsp`, or `.xci` files or decrypt console packages. The installer asset from Release 1.0 is not compatible with RecompLauncher; use the portable ZIP asset from a RecompLauncher-enabled release.
+
+To build that archive from the ROM-free BYOG installer payload and manifest, run `Build-PortableZip.ps1` in PowerShell. It creates `artifacts/Art-of-Balance-PC-Port-v1.1-Windows-x64.zip`; no user game files are included or needed to build the archive.
 
 ## Recommended settings
 

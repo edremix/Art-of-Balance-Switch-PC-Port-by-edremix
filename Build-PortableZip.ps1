@@ -1,0 +1,61 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
+param(
+  [string]$InstallerPath = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.1-Windows-x64.zip')
+)
+
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$root = [IO.Path]::GetFullPath($PSScriptRoot)
+$installer = [IO.Path]::GetFullPath($InstallerPath)
+$output = [IO.Path]::GetFullPath($OutputPath)
+$outputDir = [IO.Path]::GetDirectoryName($output)
+if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) { throw "BYOG installer not found: $installer" }
+if (-not (Test-Path -LiteralPath (Join-Path $root 'recomplauncher.json') -PathType Leaf)) { throw 'recomplauncher.json is missing.' }
+if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) { [IO.Directory]::CreateDirectory($outputDir) | Out-Null }
+
+$stage = Join-Path ([IO.Path]::GetTempPath()) ('aob-portable-' + [Guid]::NewGuid().ToString('N'))
+[IO.Directory]::CreateDirectory($stage) | Out-Null
+$allowed = @(
+  'Aob-Audio-Update.exe', 'ArtOfBalance.ico', 'LICENSE.txt', 'NOTICE.txt', 'libopus-LICENSE.txt'
+)
+
+try {
+  $assembly = [Reflection.Assembly]::LoadFile($installer)
+  $resourceName = $assembly.GetManifestResourceNames() | Where-Object { $_ -eq 'payload.zip' } | Select-Object -First 1
+  if (-not $resourceName) { throw 'Installer has no embedded portable payload.' }
+  $stream = $assembly.GetManifestResourceStream($resourceName)
+  try {
+    $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read)
+    try {
+      foreach ($entry in $archive.Entries) {
+        if ($entry.FullName -match '^Assets/' -or $entry.FullName -eq 'Aob-Audio-Update.ini' -or
+            $entry.FullName -eq 'README.md' -or $entry.FullName -match '^(Aob-Launcher\.(ps1|cmd)|Installation Guide|Setup Guide)') { continue }
+        if ($allowed -notcontains $entry.FullName) { throw "Unexpected payload file; review before packaging: $($entry.FullName)" }
+        $target = Join-Path $stage $entry.FullName
+        [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+      }
+    } finally { $archive.Dispose() }
+  } finally { $stream.Dispose() }
+
+  & (Join-Path $root 'Build-RecompLauncher.ps1') -OutputPath (Join-Path $stage 'AobRecompLauncher.exe')
+  if (-not (Test-Path -LiteralPath (Join-Path $stage 'AobRecompLauncher.exe') -PathType Leaf)) { throw 'Could not build AobRecompLauncher.exe.' }
+  Copy-Item -LiteralPath (Join-Path $root 'AobRecompLauncher.cs') -Destination $stage
+  Copy-Item -LiteralPath (Join-Path $root 'RecompLauncher Setup.md') -Destination (Join-Path $stage 'README.md')
+  Copy-Item -LiteralPath (Join-Path $root 'recomplauncher.json') -Destination (Join-Path $stage 'recomplauncher.json')
+  if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Force }
+  [IO.Compression.ZipFile]::CreateFromDirectory($stage, $output, [IO.Compression.CompressionLevel]::Optimal, $false)
+  Write-Output "Created portable, game-content-free archive: $output"
+} finally {
+  $resolvedStage = [IO.Path]::GetFullPath($stage)
+  $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+  if ([IO.Path]::GetDirectoryName($resolvedStage).TrimEnd('\') -ne $tempRoot.TrimEnd('\') -or
+      -not [IO.Path]::GetFileName($resolvedStage).StartsWith('aob-portable-', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Refusing to remove an unexpected staging path.'
+  }
+  if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+}
+
