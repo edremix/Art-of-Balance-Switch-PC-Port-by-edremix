@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -43,7 +42,7 @@ internal static class AobRecompLauncher
                 {
                     using (var picker = new FolderBrowserDialog())
                     {
-                        picker.Description = "Choose your prepared SwitchRecomp output folder for Art of Balance.";
+                        picker.Description = "Choose the SwitchRecomp output folder containing the matching *_code.dll and *_data folder for Art of Balance.";
                         picker.ShowNewFolderButton = false;
                         if (picker.ShowDialog() != DialogResult.OK) return 0;
                         if (Prepare(picker.SelectedPath, data) != 0) return 1;
@@ -71,8 +70,10 @@ internal static class AobRecompLauncher
         Directory.CreateDirectory(data);
 
         string source = String.IsNullOrEmpty(input) ? target : Path.GetFullPath(input);
+        string sourceCode;
+        string sourceData;
         string reason;
-        if (!IsPreparedFolder(source, out reason))
+        if (!TryFindPreparedGame(source, out sourceCode, out sourceData, out reason))
         {
             Console.Error.WriteLine("wrong-input game " + reason);
             return 2;
@@ -87,9 +88,8 @@ internal static class AobRecompLauncher
             return 0;
         }
 
-        string codePath = Path.Combine(source, CodeFile);
-        FileInfo code = new FileInfo(codePath);
-        string fingerprint = Version + "\n" + code.Length + "\n" + code.LastWriteTimeUtc.Ticks + "\n" + source;
+        FileInfo code = new FileInfo(sourceCode);
+        string fingerprint = Version + "\n" + code.Length + "\n" + code.LastWriteTimeUtc.Ticks + "\n" + sourceCode + "\n" + sourceData;
         if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint)
         {
             Console.WriteLine("progress 1 Already built");
@@ -103,8 +103,8 @@ internal static class AobRecompLauncher
         {
             Console.WriteLine("progress 0.3 Copying the prepared code module and game data");
             Directory.CreateDirectory(target);
-            File.Copy(codePath, Path.Combine(target, CodeFile), true);
-            CopyTree(Path.Combine(source, DataFolder), Path.Combine(target, DataFolder),
+            File.Copy(sourceCode, Path.Combine(target, CodeFile), true);
+            CopyTree(sourceData, Path.Combine(target, DataFolder),
                      !Directory.Exists(Path.Combine(target, DataFolder)));
         }
 
@@ -149,13 +149,58 @@ internal static class AobRecompLauncher
 
     private static bool IsPreparedFolder(string path, out string reason)
     {
-        string code = Path.Combine(path, CodeFile);
-        string romfs = Path.Combine(path, DataFolder, "romfs");
-        if (!Directory.Exists(path)) { reason = "Choose the prepared SwitchRecomp output folder."; return false; }
-        if (!File.Exists(code)) { reason = "The folder must contain " + CodeFile + "."; return false; }
-        if (!Directory.Exists(romfs)) { reason = "The matching " + DataFolder + "\\romfs folder is missing."; return false; }
+        string code, data;
+        return TryFindPreparedGame(path, out code, out data, out reason);
+    }
+
+    private static bool TryFindPreparedGame(string path, out string codePath, out string dataPath, out string reason)
+    {
+        codePath = null;
+        dataPath = null;
+        if (!Directory.Exists(path)) { reason = "Choose a prepared SwitchRecomp output folder."; return false; }
+
+        var matches = new System.Collections.Generic.List<string>();
+        FindPreparedGamesIn(path, matches);
+        if (matches.Count == 0)
+        {
+            reason = "No matching *_code.dll and *_data\\romfs pair was found. Recompile your own Art of Balance dump with SwitchRecomp, then choose its output folder.";
+            return false;
+        }
+        if (matches.Count > 1)
+        {
+            reason = "More than one prepared game was found. Choose the folder for one Art of Balance SwitchRecomp output.";
+            return false;
+        }
+
+        codePath = matches[0];
+        dataPath = Path.Combine(Path.GetDirectoryName(codePath), Path.GetFileNameWithoutExtension(codePath).Substring(0,
+            Path.GetFileNameWithoutExtension(codePath).Length - "_code".Length) + "_data");
         reason = null;
         return true;
+    }
+
+    private static void FindPreparedGamesIn(string folder, System.Collections.Generic.List<string> matches)
+    {
+        foreach (string file in Directory.GetFiles(folder, "*_code.dll", SearchOption.TopDirectoryOnly))
+        {
+            string stem = Path.GetFileNameWithoutExtension(file);
+            if (!stem.EndsWith("_code", StringComparison.OrdinalIgnoreCase)) continue;
+            string dataName = stem.Substring(0, stem.Length - "_code".Length) + "_data";
+            string data = Path.Combine(Path.GetDirectoryName(file), dataName);
+            if (Directory.Exists(Path.Combine(data, "romfs"))) matches.Add(file);
+        }
+
+        // Also accept the common SwitchRecomp games-root layout, where each game
+        // has its own child folder. Don't recurse deeper into the game data.
+        foreach (string child in Directory.GetDirectories(folder, "*", SearchOption.TopDirectoryOnly))
+            foreach (string file in Directory.GetFiles(child, "*_code.dll", SearchOption.TopDirectoryOnly))
+            {
+                string stem = Path.GetFileNameWithoutExtension(file);
+                if (!stem.EndsWith("_code", StringComparison.OrdinalIgnoreCase)) continue;
+                string dataName = stem.Substring(0, stem.Length - "_code".Length) + "_data";
+                string data = Path.Combine(Path.GetDirectoryName(file), dataName);
+                if (Directory.Exists(Path.Combine(data, "romfs"))) matches.Add(file);
+            }
     }
 
     private static void CopyTree(string source, string destination, bool includeSaves)
@@ -198,4 +243,3 @@ internal static class AobRecompLauncher
         target.Append('\\', backslashes * 2).Append('"');
     }
 }
-
