@@ -1,4 +1,3 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
@@ -6,10 +5,9 @@ Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' 
   "inputs": [
     {
       "id": "game",
-      "label": "Your prepared SwitchRecomp output folder",
-      "help": "Choose the folder containing Aob-Audio-Update_code.dll and its matching Aob-Audio-Update_data\\romfs folder. This release does not build from .nup, .nsp, or .xci files.",
-      "formats": [{ "type": "folder" }],
-      "check": { "file": "Aob-Audio-Update_code.dll" }
+      "label": "Your prepared Art of Balance SwitchRecomp folder",
+      "help": "Prepare your own Switch dump first (recommended: .nup with base game and update). Choose its SwitchRecomp output with one matching *_code.dll and *_data\\romfs pair.",
+      "formats": [{ "type": "folder" }]
     }
   ],
   "start": {
@@ -150,4 +148,3 @@ Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' 
   ],
   "saves": ["{data}/game-files/Aob-Audio-Update_data/save/user"]
 }
-
