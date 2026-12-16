@@ -1,5 +1,23 @@
 # Changelog
 
+## Themed Windows setup (v1.2.1)
+- Replaced the generic folder-picking dialogs with a branded, fixed-size setup window inspired by the Galaxy Setup reference: warm dark background, gold headings and Start button, red divider, game-data notice, separate ExeFS/RomFS Browse fields, install folder, status line and Cancel/Start actions.
+- The ROM-free installer now compiles from the user's extracted ExeFS and updated RomFS folders. It asks before downloading portable Python/GCC, verifies the setup downloads, and removes the temporary source/toolchain after a successful build.
+- Added `Build-Installer.ps1`; the source installer payload is allowlisted so game dumps or unknown files cannot silently enter the output. The installer refuses symlink/junction paths while staging user-selected game files.
+- Direct `.nup`, `.nsp`, and `.xci` parsing/decryption remains unsupported; RecompLauncher/local recompilation still requires a combined parent folder for extracted input.
+
+## RecompLauncher support (v1.2.1 portable package)
+- Fix extracted-folder detection when the selected folder is directly `exefs` or `romfs`; the importer now checks sibling folders in the selected folder's parent chain.
+- Improve the setup prompt and error text to explain that RecompLauncher takes one folder input: choose the parent containing both `exefs/main` and the updated `romfs`, not two separate selections.
+- NUP/NSP/XCI parsing and decryption are still not included; those formats remain unsupported by this package.
+
+## RecompLauncher support (v1.2.0 portable package)
+- RecompLauncher now accepts an extracted source folder with `exefs/main` and the already updated `romfs`, then compiles it locally with the same program players launch.
+- Before the first compile, the launcher asks before downloading portable Python and GCC into RecompLauncher's managed data folder. SwitchRecomp verifies the dependency checksums; the tools are not installed system-wide.
+- Existing prepared SwitchRecomp output folders remain supported. Direct `.nup`, `.nsp`, and `.xci` parsing/decryption remains unsupported.
+- Bundled SwitchRecomp sources and a SHA-256 sidecar are included in the ROM-free package.
+- VirusTotal report for the previous v1.1.1 ZIP: 4/61 generic ML/heuristic detections; Microsoft, Kaspersky, Bitdefender, and ESET reported undetected. The report's generic tags do not establish malware or prove safety. The release is not Authenticode-signed.
+
 ## RecompLauncher support (v1.1.1 portable package)
 - Easy Setup now accepts the user's own SwitchRecomp output naming instead of requiring the private `Aob-Audio-Update_code.dll` filename. It detects one matching `*_code.dll` and `*_data/romfs` pair and stores the game files and saves in RecompLauncher's managed data directory.
 - Added a portable Windows x64 archive builder and settings exposed through the RecompLauncher game page.
@@ -22,3 +40,4 @@
 - Lossless Scaling frame generation can be slower or unstable on some systems; it is disabled by default.
 - DLSS and FSR are not integrated.
 - The BYO installer needs an already prepared SwitchRecomp game-files folder. Raw `.NSP`/`.XCI` decryption is not provided.
+

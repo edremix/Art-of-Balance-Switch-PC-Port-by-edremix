@@ -4,8 +4,8 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
-// RecompLauncher bridge: prepare a player-selected, already recompiled SwitchRecomp
-// folder under RECOMPLAUNCHER_DATA, then start the same native runtime every time.
+// RecompLauncher bridge: compile the player's extracted Switch game folder locally,
+// or import an already recompiled SwitchRecomp output, then start the native runtime.
 internal static class AobRecompLauncher
 {
     private const string CodeFile = "Aob-Audio-Update_code.dll";
@@ -13,7 +13,7 @@ internal static class AobRecompLauncher
     private const string RuntimeFile = "Aob-Audio-Update.exe";
     private const string ManagedCopyName = "game-files";
     private const string StateFile = "prepare.done";
-    private const string Version = "1";
+    private const string Version = "4";
 
     [STAThread]
     private static int Main(string[] args)
@@ -22,12 +22,14 @@ internal static class AobRecompLauncher
         {
             string mode = null;
             string input = null;
+            string romfsInput = null;
             string data = Environment.GetEnvironmentVariable("RECOMPLAUNCHER_DATA");
             var passthrough = new StringBuilder();
             foreach (string arg in args)
             {
                 if (arg == "--prepare" || arg == "--play") mode = arg;
                 else if (arg.StartsWith("--game=", StringComparison.Ordinal)) input = arg.Substring(7);
+                else if (arg.StartsWith("--romfs=", StringComparison.Ordinal)) romfsInput = arg.Substring(8);
                 else if (arg.StartsWith("--data=", StringComparison.Ordinal)) data = arg.Substring(7);
                 else if (arg.StartsWith("--", StringComparison.Ordinal)) AppendArg(passthrough, arg);
             }
@@ -42,17 +44,17 @@ internal static class AobRecompLauncher
                 {
                     using (var picker = new FolderBrowserDialog())
                     {
-                        picker.Description = "Choose the SwitchRecomp output folder containing the matching *_code.dll and *_data folder for Art of Balance.";
+                        picker.Description = "Choose the parent folder that contains both exefs and the updated romfs. You may also choose either exefs or romfs directly when they are sibling folders.";
                         picker.ShowNewFolderButton = false;
                         if (picker.ShowDialog() != DialogResult.OK) return 0;
-                        if (Prepare(picker.SelectedPath, data) != 0) return 1;
+                        if (Prepare(picker.SelectedPath, data, null) != 0) return 1;
                     }
                 }
                 return Play(data, passthrough.ToString());
             }
             if (String.IsNullOrEmpty(data)) throw new InvalidOperationException("RecompLauncher did not provide its data folder.");
             data = Path.GetFullPath(data);
-            if (mode == "--prepare") return Prepare(input, data);
+            if (mode == "--prepare") return Prepare(input, data, romfsInput);
             if (mode == "--play") return Play(data, passthrough.ToString());
             throw new InvalidOperationException("Unknown launch mode.");
         }
@@ -63,7 +65,7 @@ internal static class AobRecompLauncher
         }
     }
 
-    private static int Prepare(string input, string data)
+    private static int Prepare(string input, string data, string romfsInput)
     {
         string target = Path.Combine(data, ManagedCopyName);
         string marker = Path.Combine(data, StateFile);
@@ -73,7 +75,13 @@ internal static class AobRecompLauncher
         string sourceCode;
         string sourceData;
         string reason;
-        if (!TryFindPreparedGame(source, out sourceCode, out sourceData, out reason))
+        bool isPrepared = TryFindPreparedGame(source, out sourceCode, out sourceData, out reason);
+        string extractedSource;
+        if (!isPrepared && TryResolveExtractedGameFolder(source, romfsInput, data, out extractedSource))
+        {
+            return CompileExtractedGame(extractedSource, data);
+        }
+        if (!isPrepared)
         {
             Console.Error.WriteLine("wrong-input game " + reason);
             return 2;
@@ -121,6 +129,192 @@ internal static class AobRecompLauncher
         return 0;
     }
 
+    private static int CompileExtractedGame(string source, string data)
+    {
+        string target = Path.Combine(data, ManagedCopyName);
+        string marker = Path.Combine(data, StateFile);
+        string fingerprint = SourceFingerprint(source);
+        if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
+            File.Exists(Path.Combine(target, CodeFile)) &&
+            Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
+        {
+            Console.WriteLine("progress 1 Already built");
+            return 0;
+        }
+
+        string installRoot = AppDomain.CurrentDomain.BaseDirectory;
+        string bundledTools = Path.Combine(installRoot, "SwitchRecomp");
+        string toolRoot = Path.Combine(data, "switchrecomp-tools");
+        if (!Directory.Exists(bundledTools) || !File.Exists(Path.Combine(bundledTools, "switchrecomp.py")))
+        {
+            Console.Error.WriteLine("wrong-input game The RecompLauncher package is missing its SwitchRecomp tools. Install the latest package.");
+            return 2;
+        }
+
+        Console.WriteLine("progress 0.05 Preparing the local recompilation tools");
+        if (!Directory.Exists(Path.Combine(toolRoot, "python")) || !File.Exists(Path.Combine(toolRoot, "gcc", "Library", "bin", "x86_64-w64-mingw32-gcc.exe")))
+        {
+            if (!ConfirmToolchainDownload())
+            {
+                Console.Error.WriteLine("wrong-input game Setup cancelled. Recompilation tools were not downloaded.");
+                return 2;
+            }
+            CopyTree(bundledTools, toolRoot, true);
+            if (!RunInstaller(Path.Combine(toolRoot, "Install.bat"), toolRoot)) return 1;
+        }
+        else if (!Directory.Exists(toolRoot))
+        {
+            CopyTree(bundledTools, toolRoot, true);
+        }
+
+        string python = Path.Combine(toolRoot, "python", "python.exe");
+        string compiler = Path.Combine(toolRoot, "gcc", "Library", "bin", "x86_64-w64-mingw32-gcc.exe");
+        if (!File.Exists(python) || !File.Exists(compiler))
+        {
+            Console.Error.WriteLine("wrong-input game The local Python/GCC setup is incomplete. Run setup again and keep the network connection available.");
+            return 1;
+        }
+
+        Directory.CreateDirectory(target);
+        string script = Path.Combine(toolRoot, "switchrecomp.py");
+        string runtime = Path.Combine(installRoot, RuntimeFile);
+        var args = new StringBuilder();
+        AppendArg(args, script);
+        AppendArg(args, source);
+        AppendArg(args, "--out"); AppendArg(args, "Aob-Audio-Update");
+        AppendArg(args, "--outdir"); AppendArg(args, target);
+        AppendArg(args, "--cc"); AppendArg(args, compiler);
+        AppendArg(args, "--target"); AppendArg(args, "win64");
+        AppendArg(args, "--backend"); AppendArg(args, "win32");
+        AppendArg(args, "--runtime"); AppendArg(args, runtime);
+        AppendArg(args, "--jobs"); AppendArg(args, Math.Max(1, Math.Min(Environment.ProcessorCount, 8)).ToString());
+
+        Console.WriteLine("progress 0.1 Recompiling the selected game folder locally");
+        var start = new ProcessStartInfo(python, args.ToString());
+        start.WorkingDirectory = toolRoot;
+        start.UseShellExecute = false;
+        start.CreateNoWindow = true;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        start.EnvironmentVariables["PATH"] = Path.Combine(toolRoot, "gcc", "Library", "bin") + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
+        using (Process child = Process.Start(start))
+        using (var log = new StreamWriter(Path.Combine(data, "recompile.log"), false, new UTF8Encoding(false)))
+        {
+            object logLock = new object();
+            child.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e) { if (e.Data != null) { lock (logLock) { log.WriteLine(e.Data); log.Flush(); } Console.WriteLine("progress 0.5 " + e.Data); } };
+            child.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e) { if (e.Data != null) { lock (logLock) { log.WriteLine(e.Data); log.Flush(); } Console.Error.WriteLine(e.Data); } };
+            child.BeginOutputReadLine();
+            child.BeginErrorReadLine();
+            child.WaitForExit();
+            child.WaitForExit();
+            if (child.ExitCode != 0)
+            {
+                Console.Error.WriteLine("wrong-input game Local recompilation failed. See recompile.log in the RecompLauncher data folder.");
+                return child.ExitCode;
+            }
+        }
+
+        if (!File.Exists(Path.Combine(target, CodeFile)) || !Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
+        {
+            Console.Error.WriteLine("wrong-input game Recompilation finished without the expected code DLL and romfs output.");
+            return 1;
+        }
+        File.WriteAllText(marker, fingerprint, new UTF8Encoding(false));
+        Console.WriteLine("progress 1 Your game was recompiled locally");
+        return 0;
+    }
+
+    private static bool ConfirmToolchainDownload()
+    {
+        const string message = "This is the first local recompilation. Setup will download portable Python and GCC from the SwitchRecomp setup sources, verify their published SHA-256 checksums, and keep them only in this game's RecompLauncher data folder. Nothing is installed system-wide. Continue?";
+        return MessageBox.Show(message, "Download recompilation tools", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes;
+    }
+
+    private static bool RunInstaller(string batchFile, string workingDirectory)
+    {
+        if (!File.Exists(batchFile))
+        {
+            Console.Error.WriteLine("wrong-input game The bundled SwitchRecomp Install.bat is missing.");
+            return false;
+        }
+        Console.WriteLine("progress 0.08 Downloading and verifying local compiler tools");
+        string comspec = Environment.GetEnvironmentVariable("ComSpec");
+        if (String.IsNullOrEmpty(comspec)) comspec = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe");
+        var start = new ProcessStartInfo(comspec, "/c \"\"" + batchFile + "\"\"");
+        start.WorkingDirectory = workingDirectory;
+        start.UseShellExecute = true;
+        start.WindowStyle = ProcessWindowStyle.Normal;
+        using (Process child = Process.Start(start))
+        {
+            child.WaitForExit();
+            if (child.ExitCode != 0) Console.Error.WriteLine("wrong-input game Recompilation-tool setup failed. Run setup again with an internet connection and review the installer window.");
+            return child.ExitCode == 0;
+        }
+    }
+
+    private static bool TryResolveExtractedGameFolder(string path, string romfsInput, string data, out string root)
+    {
+        root = null;
+        if (!Directory.Exists(path)) return false;
+
+        if (!String.IsNullOrWhiteSpace(romfsInput))
+        {
+            string expectedRomfs = Path.Combine(path, "romfs");
+            if (File.Exists(Path.Combine(path, "exefs", "main")) && Directory.Exists(expectedRomfs) &&
+                String.Equals(Path.GetFullPath(romfsInput).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                              Path.GetFullPath(expectedRomfs).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                              StringComparison.OrdinalIgnoreCase))
+            {
+                root = path;
+                return true;
+            }
+            string exefs = File.Exists(Path.Combine(path, "main")) ? path : Path.Combine(path, "exefs");
+            string romfs = Directory.Exists(Path.Combine(romfsInput, "romfs")) ? Path.Combine(romfsInput, "romfs") : romfsInput;
+            if (!File.Exists(Path.Combine(exefs, "main")) || !Directory.Exists(romfs)) return false;
+            string staged = Path.Combine(data, "selected-source");
+            if (Directory.Exists(staged)) Directory.Delete(staged, true);
+            Directory.CreateDirectory(staged);
+            CopyTree(exefs, Path.Combine(staged, "exefs"), true, true);
+            CopyTree(romfs, Path.Combine(staged, "romfs"), true, true);
+            root = staged;
+            return true;
+        }
+
+        // Accept the combined parent, or either child folder when exefs and
+        // romfs are siblings. This handles selecting exefs/ or romfs/ directly.
+        string candidate = Path.GetFullPath(path);
+        for (int depth = 0; depth < 4 && !String.IsNullOrEmpty(candidate); depth++)
+        {
+            if (File.Exists(Path.Combine(candidate, "exefs", "main")) &&
+                Directory.Exists(Path.Combine(candidate, "romfs")))
+            {
+                root = candidate;
+                return true;
+            }
+            DirectoryInfo info = Directory.GetParent(candidate);
+            candidate = info == null ? null : info.FullName;
+        }
+        return false;
+    }
+
+    private static string SourceFingerprint(string root)
+    {
+        var sb = new StringBuilder(Version).Append('\n');
+        string[] files = Directory.GetFiles(root, "*", SearchOption.AllDirectories);
+        Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+        foreach (string file in files)
+        {
+            var info = new FileInfo(file);
+            sb.Append(file.Substring(root.Length).ToLowerInvariant()).Append('|')
+              .Append(info.Length).Append('|').Append(info.LastWriteTimeUtc.Ticks).Append('\n');
+        }
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+        {
+            byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()));
+            return Version + "\n" + BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+        }
+    }
+
     private static int Play(string data, string extraArgs)
     {
         string basePath = AppDomain.CurrentDomain.BaseDirectory;
@@ -157,13 +351,13 @@ internal static class AobRecompLauncher
     {
         codePath = null;
         dataPath = null;
-        if (!Directory.Exists(path)) { reason = "Choose a prepared SwitchRecomp output folder."; return false; }
+        if (!Directory.Exists(path)) { reason = "Choose the parent folder containing exefs and romfs, or an existing SwitchRecomp output folder."; return false; }
 
         var matches = new System.Collections.Generic.List<string>();
         FindPreparedGamesIn(path, matches);
         if (matches.Count == 0)
         {
-            reason = "No matching *_code.dll and *_data\\romfs pair was found. Recompile your own Art of Balance dump with SwitchRecomp, then choose its output folder.";
+            reason = "No prepared SwitchRecomp output was found. Choose the parent folder containing both exefs\\main and the updated romfs; selecting both folders separately is not supported by this RecompLauncher input.";
             return false;
         }
         if (matches.Count > 1)
@@ -215,6 +409,26 @@ internal static class AobRecompLauncher
         }
     }
 
+    private static void CopyTree(string source, string destination, bool includeSaves, bool overwrite)
+    {
+        if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("For safety, recompilation does not follow symbolic links or junctions.");
+        Directory.CreateDirectory(destination);
+        foreach (string file in Directory.GetFiles(source))
+        {
+            if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("For safety, recompilation does not follow symbolic links or junctions.");
+            string target = Path.Combine(destination, Path.GetFileName(file));
+            if (overwrite || !File.Exists(target)) File.Copy(file, target, overwrite);
+        }
+        foreach (string folder in Directory.GetDirectories(source))
+        {
+            if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("For safety, recompilation does not follow symbolic links or junctions.");
+            CopyTree(folder, Path.Combine(destination, Path.GetFileName(folder)), includeSaves, overwrite);
+        }
+    }
+
     private static void AppendArg(StringBuilder target, string value)
     {
         if (target.Length > 0) target.Append(' ');
@@ -243,3 +457,4 @@ internal static class AobRecompLauncher
         target.Append('\\', backslashes * 2).Append('"');
     }
 }
+

@@ -1,6 +1,6 @@
 param(
   [string]$InstallerPath = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.1.1-Windows-x64.zip')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.1-Windows-x64.zip')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,12 +42,15 @@ try {
 
   & (Join-Path $root 'Build-RecompLauncher.ps1') -OutputPath (Join-Path $stage 'AobRecompLauncher.exe')
   if (-not (Test-Path -LiteralPath (Join-Path $stage 'AobRecompLauncher.exe') -PathType Leaf)) { throw 'Could not build AobRecompLauncher.exe.' }
-  Copy-Item -LiteralPath (Join-Path $root 'AobRecompLauncher.cs') -Destination $stage
   Copy-Item -LiteralPath (Join-Path $root 'RecompLauncher Setup.md') -Destination (Join-Path $stage 'README.md')
   Copy-Item -LiteralPath (Join-Path $root 'recomplauncher.json') -Destination (Join-Path $stage 'recomplauncher.json')
+  Copy-Item -LiteralPath (Join-Path $root 'vendor\SwitchRecomp') -Destination (Join-Path $stage 'SwitchRecomp') -Recurse
   if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Force }
   [IO.Compression.ZipFile]::CreateFromDirectory($stage, $output, [IO.Compression.CompressionLevel]::Optimal, $false)
+  $hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant()
+  Set-Content -LiteralPath ($output + '.sha256') -Value ($hash + '  ' + [IO.Path]::GetFileName($output)) -Encoding ascii
   Write-Output "Created portable, game-content-free archive: $output"
+  Write-Output "SHA-256: $hash"
 } finally {
   $resolvedStage = [IO.Path]::GetFullPath($stage)
   $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
@@ -57,3 +60,4 @@ try {
   }
   if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 }
+

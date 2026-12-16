@@ -5,8 +5,8 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your prepared Art of Balance SwitchRecomp folder",
-      "help": "Prepare your own Switch dump first (recommended: .nup with base game and update). Choose its SwitchRecomp output with one matching *_code.dll and *_data\\romfs pair.",
+      "label": "Your Art of Balance extracted game folder",
+      "help": "Choose the parent folder containing both exefs/main and the updated romfs. You may select either child folder directly if exefs and romfs are siblings. Do not select the two folders separately. A prepared SwitchRecomp output folder also works.",
       "formats": [{ "type": "folder" }]
     }
   ],
@@ -148,3 +148,4 @@
   ],
   "saves": ["{data}/game-files/Aob-Audio-Update_data/save/user"]
 }
+

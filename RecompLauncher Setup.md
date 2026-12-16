@@ -1,21 +1,21 @@
 # Art of Balance — RecompLauncher setup
 
-This portable Windows x64 package contains the SwitchRecomp runtime and the RecompLauncher profile. It does not contain game code, game assets, keys, or save data.
+This portable Windows x64 package contains the SwitchRecomp runtime, its source-side recompilation tools, and the RecompLauncher profile. It does not contain game code, game assets, keys, or save data.
 
 ## Easy Setup
 
-Choose your already prepared SwitchRecomp output folder. It must contain:
+Choose one folder in RecompLauncher:
 
-- one `*_code.dll` file produced by SwitchRecomp from your own game dump
-- the matching `*_data\romfs` folder beside it
+- **Extracted source:** the parent folder containing both `exefs\main` and `romfs\`. The RomFS must already include the update. If RecompLauncher starts in one of those child folders, select that child directly; the importer also checks its parent for the sibling folder. RecompLauncher accepts one folder per input, so do not try to add `exefs` and `romfs` as two separate selections.
+- **Prepared output:** one `*_code.dll` produced by SwitchRecomp and its matching `*_data\romfs` folder.
 
-The output can be the game folder itself or its parent `games` folder if that contains exactly one matching game output. RecompLauncher copies the code module and matching data to its managed game-data folder, then launches the runtime from there. Game saves are kept under that managed folder too. The launcher exposes display, graphics, audio, and optional Lossless Scaling settings.
+For extracted source, the same RecompLauncher program compiles the code locally, then stores the generated code and game data in RecompLauncher's managed data folder. The first compilation asks before downloading portable Python and GCC; SwitchRecomp verifies the downloaded package checksums. These tools stay in this game's managed data folder and are not installed system-wide. Existing prepared output is copied into that folder. Game saves stay there too.
 
 ## The game dump players need
 
-Use a personal Nintendo Switch dump of *Art of Balance* that includes the base game and its update. The recommended source is one `.nup` containing both; NUP is unencrypted and needs no keys. A personal `.nsp` or `.xci` can also be used after the owner decrypts and extracts it with their own Switch keys. The update must be applied so the prepared RomFS includes the game's updated data.
+Use a personal Nintendo Switch dump of *Art of Balance* that includes the base game and its update. The extracted-folder route expects a parent folder with `exefs\main` and an already updated `romfs\` directory. Apply the update before compiling.
 
-This RecompLauncher build does not accept `.nup`, `.nsp`, or `.xci` directly and does not decrypt or compile them. First prepare the dump as the `exefs/` and updated `romfs/` input accepted by SwitchRecomp, then compile it locally. Select the resulting output folder in RecompLauncher. Its matching code DLL is generated from that player's own copy; it is not included in our release.
+This release compiles an extracted `exefs/` + updated `romfs/` folder and imports existing SwitchRecomp output. Direct `.nup`, `.nsp`, or `.xci` ingestion is not implemented yet; NSP/XCI decryption and update extraction must be done first with the user's own keys. The generated code DLL is made locally from the selected copy and is not included in our release.
 
 ## Launch outside RecompLauncher
 
@@ -24,3 +24,4 @@ Start `AobRecompLauncher.exe`; it asks for the prepared output folder once and s
 ## Compatibility
 
 The bundled runtime is a Windows x64 build. Linux/Proton and other operating systems have not been tested. Full-game completion and every level are not verified.
+

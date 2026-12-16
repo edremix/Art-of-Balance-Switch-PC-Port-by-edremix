@@ -6,7 +6,7 @@
 
 A community-made Windows PC port based on a native SwitchRecomp build of *Art of Balance*. This release adds a configurable PC presentation while keeping the original puzzle rules and game timing.
 
-> This repository and its release assets do not include Nintendo game content. The installer asks for a matching, already prepared SwitchRecomp game-files folder. It does not decrypt raw `.NSP` or `.XCI` images. Use only game files you are authorized to use.
+> This repository and its release assets do not include Nintendo game content or keys. The installer builds from extracted ExeFS and updated RomFS folders. It does not directly import `.NUP`, `.NSP`, or `.XCI` images. Use only game files you are authorized to use.
 
 ## HD and PC improvements
 
@@ -43,15 +43,17 @@ The 16:9 images are direct captures from the running PC port. The ultrawide imag
 
 ## Download and install
 
-Download `Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe` from the [GitHub Releases](../../releases) page. During installation, select `Aob-Audio-Update_code.dll` from a prepared SwitchRecomp output folder; the matching `Aob-Audio-Update_data` folder with its `romfs` subfolder must be beside it.
+The ROM-free installer asset is named `Art-of-Balance-PC-Port-v1.2.1-Windows-x64-Setup.exe`. Its themed setup window asks for separate ExeFS and updated RomFS folders, plus an installation folder. It compiles the selected game locally after asking before downloading portable compiler tools.
 
 See [Installation Guide](Installation%20Guide.md) and [Setup Guide](Setup%20Guide.md).
 
 ## RecompLauncher
 
-The portable Windows x64 release archive includes `recomplauncher.json`. In RecompLauncher, choose your prepared SwitchRecomp output folder; it may use any title name as long as it contains exactly one matching `*_code.dll` and `*_data/romfs` pair. Setup copies the pair into the launcher's managed game folder, and saves stay there. The code DLL must be built locally from your own copy. This package does not compile directly from `.nup`, `.nsp`, or `.xci`. We recommend a personal `.nup` containing the base game and update; `.nsp`/`.xci` require the owner's keys and extraction before recompiling. The installer asset from Release 1.0 is not compatible with RecompLauncher; use the portable ZIP asset from a RecompLauncher-enabled release.
+The portable Windows x64 release archive includes `recomplauncher.json`. In RecompLauncher, choose either a parent folder containing `exefs/main` and an already updated `romfs`, or an existing SwitchRecomp output containing a matching `*_code.dll` and `*_data/romfs` pair. Extracted source is recompiled locally into RecompLauncher's managed game-data folder. Before the first compile, the launcher asks permission to download portable Python and GCC; SwitchRecomp verifies their checksums, and they stay in the managed data folder. Direct `.nup`, `.nsp`, and `.xci` extraction is not yet supported; decrypt/extract those with your own tools and keys first, then select the extracted updated folder. The Release 1.0 installer is not compatible with RecompLauncher; use the portable ZIP from a RecompLauncher-enabled release.
 
-To build that archive from the ROM-free BYOG installer payload and manifest, run `Build-PortableZip.ps1` in PowerShell. It creates `artifacts/Art-of-Balance-PC-Port-v1.1.1-Windows-x64.zip`; no user game files are included or needed to build the archive.
+To build the themed ROM-free setup, run `Build-Installer.ps1`. It creates `artifacts/Art-of-Balance-PC-Port-v1.2.1-Windows-x64-Setup.exe` and a matching `.sha256` sidecar. To build the RecompLauncher archive, run `Build-PortableZip.ps1`; it creates `artifacts/Art-of-Balance-PC-Port-v1.2.1-Windows-x64.zip`. Neither package includes user game files.
+
+For a complete buildable source tree, download the `Art-of-Balance-PC-Port-v1.2.1-Source.zip` release asset; it includes the vendored SwitchRecomp sources and object templates under `vendor/SwitchRecomp`.
 
 ## Recommended settings
 
@@ -69,5 +71,6 @@ The main menu and the first puzzle level were reached locally. The player confir
 ## Build and rights
 
 The port is based on SwitchRecomp. See [LICENSE.txt](LICENSE.txt), [NOTICE.txt](NOTICE.txt), and [libopus-LICENSE.txt](libopus-LICENSE.txt) for third-party notices. *Art of Balance* and its original assets remain the property of their respective rights holders. This project is not affiliated with or endorsed by them. Do not upload game ROMs, extracted game content, recompiled game-code DLLs, or save data to this repository.
+
 
 

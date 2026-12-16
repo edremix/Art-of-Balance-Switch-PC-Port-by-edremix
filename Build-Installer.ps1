@@ -1,0 +1,60 @@
+param(
+  [string]$SourceInstaller = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.1-Windows-x64-Setup.exe')
+)
+
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$root = [IO.Path]::GetFullPath($PSScriptRoot)
+$source = [IO.Path]::GetFullPath($SourceInstaller)
+$output = [IO.Path]::GetFullPath($OutputPath)
+$outputDir = [IO.Path]::GetDirectoryName($output)
+if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Source BYO installer not found: $source" }
+if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) { [IO.Directory]::CreateDirectory($outputDir) | Out-Null }
+$compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+if (-not (Test-Path -LiteralPath $compiler)) { $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
+if (-not (Test-Path -LiteralPath $compiler)) { throw 'The Windows .NET Framework C# compiler is required.' }
+
+$stage = Join-Path ([IO.Path]::GetTempPath()) ('aob-installer-' + [Guid]::NewGuid().ToString('N'))
+[IO.Directory]::CreateDirectory($stage) | Out-Null
+$payload = Join-Path ([IO.Path]::GetTempPath()) ('aob-installer-payload-' + [Guid]::NewGuid().ToString('N') + '.zip')
+try {
+  $assembly = [Reflection.Assembly]::LoadFile($source)
+  $resourceName = $assembly.GetManifestResourceNames() | Where-Object { $_ -eq 'payload.zip' } | Select-Object -First 1
+  if (-not $resourceName) { throw 'Source installer does not contain its portable payload.' }
+  $stream = $assembly.GetManifestResourceStream($resourceName)
+  try {
+    $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read)
+    try {
+      $allowed = @('Aob-Audio-Update.exe','Aob-Audio-Update.ini','Aob-Launcher.ps1','Aob-Launcher.cmd','ArtOfBalance.ico','LICENSE.txt','NOTICE.txt','libopus-LICENSE.txt')
+      foreach ($entry in $archive.Entries) {
+        if ($entry.FullName -match '^Assets/' -or $entry.FullName -match '^(README|Installation Guide|Setup Guide)') { continue }
+        if ($allowed -notcontains $entry.FullName) { throw "Refusing unexpected installer payload entry: $($entry.FullName)" }
+        $target = Join-Path $stage $entry.FullName
+        [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+      }
+    } finally { $archive.Dispose() }
+  } finally { $stream.Dispose() }
+  & (Join-Path $root 'Build-RecompLauncher.ps1') -OutputPath (Join-Path $stage 'AobRecompLauncher.exe')
+  Copy-Item -LiteralPath (Join-Path $root 'vendor\SwitchRecomp') -Destination (Join-Path $stage 'SwitchRecomp') -Recurse
+  [IO.Compression.ZipFile]::CreateFromDirectory($stage, $payload, [IO.Compression.CompressionLevel]::Optimal, $false)
+  $icon = Join-Path $root 'ArtOfBalance.ico'
+  & $compiler /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /reference:Microsoft.CSharp.dll "/win32icon:$icon" "/resource:$payload,payload.zip" "/out:$output" (Join-Path $root 'InstallerSource-Bootstrapper.cs')
+  if ($LASTEXITCODE -ne 0) { throw "csc.exe failed with exit code $LASTEXITCODE" }
+  $hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant()
+  Set-Content -LiteralPath ($output + '.sha256') -Value ($hash + '  ' + [IO.Path]::GetFileName($output)) -Encoding ascii
+  Write-Output "Built themed ROM-free setup: $output"
+  Write-Output "SHA-256: $hash"
+} finally {
+  $resolvedStage = [IO.Path]::GetFullPath($stage)
+  $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+  if ([IO.Path]::GetDirectoryName($resolvedStage).TrimEnd('\') -ne $tempRoot.TrimEnd('\') -or
+      -not [IO.Path]::GetFileName($resolvedStage).StartsWith('aob-installer-', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Refusing to remove an unexpected staging path.'
+  }
+  if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+  if (Test-Path -LiteralPath $payload) { Remove-Item -LiteralPath $payload -Force }
+}
+
