@@ -1,9 +1,9 @@
 # Changelog
 
-## RecompLauncher support (next portable release)
-- Added Easy Setup for prepared SwitchRecomp output folders, with the selected game files and saves stored in RecompLauncher's managed data directory.
+## RecompLauncher support (v1.1.1 portable package)
+- Easy Setup now accepts the user's own SwitchRecomp output naming instead of requiring the private `Aob-Audio-Update_code.dll` filename. It detects one matching `*_code.dll` and `*_data/romfs` pair and stores the game files and saves in RecompLauncher's managed data directory.
 - Added a portable Windows x64 archive builder and settings exposed through the RecompLauncher game page.
-- Direct `.nup`, `.nsp`, and `.xci` setup remains unsupported; the current integration requires an already prepared SwitchRecomp output folder.
+- Direct `.nup`, `.nsp`, and `.xci` setup remains unsupported; the current integration requires an already prepared SwitchRecomp output folder. `.nup` is the recommended source copy and can contain the base game and update.
 
 ## Release 1.0
 
