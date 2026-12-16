@@ -1,6 +1,7 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # Art of Balance — RecompLauncher setup
 
-This portable Windows x64 package contains the SwitchRecomp runtime, its source-side recompilation tools, and the RecompLauncher profile. It does not contain game code, game assets, keys, or save data.
+This portable Windows x64 package contains the SwitchRecomp runtime binary, the complete runtime source headers used during recompilation, the recompilation tools, and the RecompLauncher profile. It does not contain game code, game assets, keys, or save data.
 
 ## Easy Setup
 
@@ -9,7 +10,7 @@ Choose one folder in RecompLauncher:
 - **Extracted source:** the parent folder containing both `exefs\main` and `romfs\`. The RomFS must already include the update. If RecompLauncher starts in one of those child folders, select that child directly; the importer also checks its parent for the sibling folder. RecompLauncher accepts one folder per input, so do not try to add `exefs` and `romfs` as two separate selections.
 - **Prepared output:** one `*_code.dll` produced by SwitchRecomp and its matching `*_data\romfs` folder.
 
-For extracted source, the same RecompLauncher program compiles the code locally, then stores the generated code and game data in RecompLauncher's managed data folder. The first compilation asks before downloading portable Python and GCC; SwitchRecomp verifies the downloaded package checksums. These tools stay in this game's managed data folder and are not installed system-wide. Existing prepared output is copied into that folder. Game saves stay there too.
+For extracted source, the same RecompLauncher program compiles the code locally, then stores the generated code and game data in RecompLauncher's managed data folder. The first compilation asks before downloading portable Python and GCC; SwitchRecomp verifies the downloaded package checksums. These tools stay in this game's managed data folder and are not installed system-wide. Existing prepared output is copied into that folder. Game saves stay there too. Each launch synchronizes the bundled SwitchRecomp sources into the managed tool folder, so updating the RecompLauncher package also repairs incomplete tool files from earlier releases.
 
 ## The game dump players need
 
@@ -24,4 +25,8 @@ Start `AobRecompLauncher.exe`; it asks for the prepared output folder once and s
 ## Compatibility
 
 The bundled runtime is a Windows x64 build. Linux/Proton and other operating systems have not been tested. Full-game completion and every level are not verified.
+
+## Separate Setup installer
+
+The brown-and-gold Setup installer is a separate [download on the GitHub Releases page](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/latest); it does not appear inside RecompLauncher's game library. In RecompLauncher, install the portable ZIP package instead.
 

@@ -1,6 +1,7 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 param(
   [string]$SourceInstaller = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.1-Windows-x64-Setup.exe')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.2-Windows-x64-Setup.exe')
 )
 
 $ErrorActionPreference = 'Stop'

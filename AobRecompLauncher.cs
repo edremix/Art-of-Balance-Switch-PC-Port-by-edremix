@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -13,7 +14,7 @@ internal static class AobRecompLauncher
     private const string RuntimeFile = "Aob-Audio-Update.exe";
     private const string ManagedCopyName = "game-files";
     private const string StateFile = "prepare.done";
-    private const string Version = "4";
+    private const string Version = "5";
 
     [STAThread]
     private static int Main(string[] args)
@@ -174,6 +175,12 @@ internal static class AobRecompLauncher
             Console.Error.WriteLine("wrong-input game The local Python/GCC setup is incomplete. Run setup again and keep the network connection available.");
             return 1;
         }
+
+        // Keep the managed copy in sync with this release. Players may already have
+        // Python/GCC installed from an older package whose SwitchRecomp runtime
+        // sources were incomplete; updating only when the compiler is absent would
+        // leave cpu.h and other runtime files missing forever.
+        CopyTree(bundledTools, toolRoot, false, true);
 
         Directory.CreateDirectory(target);
         string script = Path.Combine(toolRoot, "switchrecomp.py");
@@ -423,6 +430,7 @@ internal static class AobRecompLauncher
         }
         foreach (string folder in Directory.GetDirectories(source))
         {
+            if (!includeSaves && String.Equals(Path.GetFileName(folder), "save", StringComparison.OrdinalIgnoreCase)) continue;
             if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0)
                 throw new InvalidDataException("For safety, recompilation does not follow symbolic links or junctions.");
             CopyTree(folder, Path.Combine(destination, Path.GetFileName(folder)), includeSaves, overwrite);

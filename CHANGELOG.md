@@ -1,4 +1,11 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # Changelog
+
+## Recompilation fix (v1.2.2)
+- Bundle the complete SwitchRecomp v190 `runtime/` source tree, including `cpu.h` and `cpu_helpers.c`, which the local GCC build requires. The prior RecompLauncher archive omitted this directory and failed after code translation.
+- Synchronize bundled SwitchRecomp sources into the managed RecompLauncher tool folder on each prepare run, so existing installs are repaired when they update the package.
+- Bump the preparation cache version so a prior prepared/cached result is rebuilt with the corrected tools.
+- Clarify that the themed Setup installer is a separate GitHub release download and does not appear in the RecompLauncher library.
 
 ## Themed Windows setup (v1.2.1)
 - Replaced the generic folder-picking dialogs with a branded, fixed-size setup window inspired by the Galaxy Setup reference: warm dark background, gold headings and Start button, red divider, game-data notice, separate ExeFS/RomFS Browse fields, install folder, status line and Cancel/Start actions.

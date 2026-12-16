@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 using System;
 using System.Drawing;
 using System.Diagnostics;
@@ -47,7 +48,7 @@ internal static class Bootstrapper
         try { mark.Image = Icon.ExtractAssociatedIcon(Application.ExecutablePath).ToBitmap(); } catch { }
         header.Controls.Add(mark);
         header.Controls.Add(new Label { Left = 72, Top = 13, Width = 440, Height = 28, Text = "ART OF BALANCE  ·  PC PORT", Font = new Font("Segoe UI", 15, FontStyle.Bold), ForeColor = Gold });
-        header.Controls.Add(new Label { Left = 73, Top = 43, Width = 360, Height = 20, Text = "Setup  ·  version 1.2.1", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(210, 183, 151) });
+        header.Controls.Add(new Label { Left = 73, Top = 43, Width = 360, Height = 20, Text = "Setup  ·  version 1.2.2", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(210, 183, 151) });
         header.Controls.Add(new Label { Left = 568, Top = 24, Width = 125, Height = 24, Text = "WINDOWS  x64", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = Color.FromArgb(210, 183, 151), TextAlign = ContentAlignment.MiddleRight });
         var stripe = new Panel { Left = 0, Top = 74, Width = 724, Height = 4, BackColor = Color.FromArgb(189, 47, 29) };
         form.Controls.Add(stripe);
