@@ -1,7 +1,6 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 param(
   [string]$InstallerPath = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.2-Windows-x64.zip')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.4-Windows-x64.zip')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,7 +44,21 @@ try {
   if (-not (Test-Path -LiteralPath (Join-Path $stage 'AobRecompLauncher.exe') -PathType Leaf)) { throw 'Could not build AobRecompLauncher.exe.' }
   Copy-Item -LiteralPath (Join-Path $root 'RecompLauncher Setup.md') -Destination (Join-Path $stage 'README.md')
   Copy-Item -LiteralPath (Join-Path $root 'recomplauncher.json') -Destination (Join-Path $stage 'recomplauncher.json')
-  Copy-Item -LiteralPath (Join-Path $root 'vendor\SwitchRecomp') -Destination (Join-Path $stage 'SwitchRecomp') -Recurse
+  $vendor = Join-Path $root 'vendor\SwitchRecomp'
+  if (-not (Test-Path -LiteralPath $vendor -PathType Container)) { throw "SwitchRecomp source tree not found: $vendor" }
+  $vendorFiles = Get-ChildItem -LiteralPath $vendor -File -Recurse
+  $gameObjects = @($vendorFiles | Where-Object { $_.Extension -in @('.o', '.obj') })
+  if ($gameObjects.Count -gt 0) {
+    Write-Output "Excluded $($gameObjects.Count) cached object files; generated game code must be compiled from the user's own dump."
+  }
+  foreach ($file in $vendorFiles) {
+    if ($file.Extension -in @('.o', '.obj')) { continue }
+    if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Refusing a linked vendor file: $($file.FullName)" }
+    $relative = $file.FullName.Substring($vendor.Length).TrimStart('\')
+    $target = Join-Path (Join-Path $stage 'SwitchRecomp') $relative
+    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+    Copy-Item -LiteralPath $file.FullName -Destination $target
+  }
   if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Force }
   [IO.Compression.ZipFile]::CreateFromDirectory($stage, $output, [IO.Compression.CompressionLevel]::Optimal, $false)
   $hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant()

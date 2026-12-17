@@ -1,7 +1,6 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 param(
   [string]$SourceInstaller = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.2-Windows-x64-Setup.exe')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.4-Windows-x64-Setup.exe')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,7 +38,21 @@ try {
     } finally { $archive.Dispose() }
   } finally { $stream.Dispose() }
   & (Join-Path $root 'Build-RecompLauncher.ps1') -OutputPath (Join-Path $stage 'AobRecompLauncher.exe')
-  Copy-Item -LiteralPath (Join-Path $root 'vendor\SwitchRecomp') -Destination (Join-Path $stage 'SwitchRecomp') -Recurse
+  $vendor = Join-Path $root 'vendor\SwitchRecomp'
+  if (-not (Test-Path -LiteralPath $vendor -PathType Container)) { throw "SwitchRecomp source tree not found: $vendor" }
+  $vendorFiles = Get-ChildItem -LiteralPath $vendor -File -Recurse
+  $gameObjects = @($vendorFiles | Where-Object { $_.Extension -in @('.o', '.obj') })
+  if ($gameObjects.Count -gt 0) {
+    Write-Output "Excluded $($gameObjects.Count) cached object files; generated game code must be compiled from the user's own dump."
+  }
+  foreach ($file in $vendorFiles) {
+    if ($file.Extension -in @('.o', '.obj')) { continue }
+    if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Refusing a linked vendor file: $($file.FullName)" }
+    $relative = $file.FullName.Substring($vendor.Length).TrimStart('\')
+    $target = Join-Path (Join-Path $stage 'SwitchRecomp') $relative
+    [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+    Copy-Item -LiteralPath $file.FullName -Destination $target
+  }
   [IO.Compression.ZipFile]::CreateFromDirectory($stage, $payload, [IO.Compression.CompressionLevel]::Optimal, $false)
   $icon = Join-Path $root 'ArtOfBalance.ico'
   & $compiler /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /reference:Microsoft.CSharp.dll "/win32icon:$icon" "/resource:$payload,payload.zip" "/out:$output" (Join-Path $root 'InstallerSource-Bootstrapper.cs')

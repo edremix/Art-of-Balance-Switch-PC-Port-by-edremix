@@ -1,9 +1,8 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # Art of Balance Switch PC-Port by edremix
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Release 1.0 · Windows x64 · HD/PC version · no game ROM included**
+**Release 1.2.4 · Windows x64 · HD/PC version · no game ROM or recompiled game code included**
 
 A community-made Windows PC port based on a native SwitchRecomp build of *Art of Balance*. This release adds a configurable PC presentation while keeping the original puzzle rules and game timing.
 
@@ -44,7 +43,7 @@ The 16:9 images are direct captures from the running PC port. The ultrawide imag
 
 ## Download and install
 
-The ROM-free installer is a [separate download on GitHub Releases](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/latest), named `Art-of-Balance-PC-Port-v1.2.2-Windows-x64-Setup.exe`. Its themed setup window asks for separate ExeFS and updated RomFS folders, plus an installation folder. It compiles the selected game locally after asking before downloading portable compiler tools. This Setup installer is separate from the portable package in the RecompLauncher catalog.
+The ROM-free installer is a [separate download on GitHub Releases](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/latest), named `Art-of-Balance-PC-Port-v1.2.4-Windows-x64-Setup.exe`. Its themed setup window asks for separate ExeFS and updated RomFS folders, plus an installation folder. It compiles the selected game locally after asking before downloading portable compiler tools. This Setup installer is separate from the portable package in the RecompLauncher catalog.
 
 See [Installation Guide](Installation%20Guide.md) and [Setup Guide](Setup%20Guide.md).
 
@@ -52,9 +51,9 @@ See [Installation Guide](Installation%20Guide.md) and [Setup Guide](Setup%20Guid
 
 The portable Windows x64 release archive includes `recomplauncher.json`. In RecompLauncher, choose either a parent folder containing `exefs/main` and an already updated `romfs`, or an existing SwitchRecomp output containing a matching `*_code.dll` and `*_data/romfs` pair. Extracted source is recompiled locally into RecompLauncher's managed game-data folder. Before the first compile, the launcher asks permission to download portable Python and GCC; SwitchRecomp verifies their checksums, and they stay in the managed data folder. Direct `.nup`, `.nsp`, and `.xci` extraction is not yet supported; decrypt/extract those with your own tools and keys first, then select the extracted updated folder. The Release 1.0 installer is not compatible with RecompLauncher; use the portable ZIP from a RecompLauncher-enabled release.
 
-To build the themed ROM-free setup, run `Build-Installer.ps1`. It creates `artifacts/Art-of-Balance-PC-Port-v1.2.2-Windows-x64-Setup.exe` and a matching `.sha256` sidecar. To build the RecompLauncher archive, run `Build-PortableZip.ps1`; it creates `artifacts/Art-of-Balance-PC-Port-v1.2.2-Windows-x64.zip`. Neither package includes user game files.
+To build the themed ROM-free setup, run `Build-Installer.ps1`. It creates `artifacts/Art-of-Balance-PC-Port-v1.2.4-Windows-x64-Setup.exe` and a matching `.sha256` sidecar. To build the RecompLauncher archive, run `Build-PortableZip.ps1`; it creates `artifacts/Art-of-Balance-PC-Port-v1.2.4-Windows-x64.zip`. The portable builder excludes cached `.o`/`.obj` files because they can contain game-specific recompiled code. Neither package includes user game files or recompiled game code.
 
-For a complete buildable source tree, download the `Art-of-Balance-PC-Port-v1.2.2-Source.zip` release asset; it includes the vendored SwitchRecomp recompiler, runtime sources and object templates under `vendor/SwitchRecomp`.
+For a complete buildable source tree, download the `Art-of-Balance-PC-Port-v1.2.4-Source.zip` release asset; it includes the vendored SwitchRecomp recompiler and runtime sources under `vendor/SwitchRecomp`. Cached object files and recompiled game code are excluded.
 
 ## Recommended settings
 

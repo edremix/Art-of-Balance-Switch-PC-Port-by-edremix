@@ -1,7 +1,6 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # Art of Balance — RecompLauncher setup
 
-This portable Windows x64 package contains the SwitchRecomp runtime binary, the complete runtime source headers used during recompilation, the recompilation tools, and the RecompLauncher profile. It does not contain game code, game assets, keys, or save data.
+This portable Windows x64 package contains the SwitchRecomp runtime binary, the complete runtime source headers used during recompilation, the recompilation tools, and the RecompLauncher profile. Cached compiler object files are excluded because they can contain game-specific recompiled code. The package does not contain game code, game assets, keys, or save data.
 
 ## Easy Setup
 

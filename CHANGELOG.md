@@ -1,5 +1,10 @@
-Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # Changelog
+
+## Release 1.2.4 — clean RecompLauncher package
+- Remove 58 stale `t*.o` object files from the RecompLauncher and source archives. Symbol inspection showed that these objects contain translated game functions (`F_800...`), so they were game-specific recompiled code and should never have shipped in a ROM-free package.
+- Keep only SwitchRecomp runtime/tool sources and the generic runtime binary; the user's own selected dump is compiled locally.
+- Add a filtered source archive builder and refresh both package builders to version 1.2.4.
+- This packaging correction is expected to address VirusTotal and RecompLauncher catalog flags, but scanner results require a fresh scan and are not guaranteed in advance.
 
 ## Recompilation fix (v1.2.2)
 - Bundle the complete SwitchRecomp v190 `runtime/` source tree, including `cpu.h` and `cpu_helpers.c`, which the local GCC build requires. The prior RecompLauncher archive omitted this directory and failed after code translation.

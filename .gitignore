@@ -1,10 +1,12 @@
 # Never commit copyrighted game dumps, extracted game content, or save data.
+*.o
+*.obj
 *.nsp
 *.xci
 *.nro
 *.nca
 *.sav
-Aob-Audio-Update_code.dll
+*_code.dll
 /Aob-Audio-Update_data/
 **/romfs/
 *With-Game-Files.exe
