@@ -1,5 +1,10 @@
 # Changelog
 
+## Release 1.2.5 — path-aware runtime hotfix
+- Replace the legacy runtime inherited from the v1.0 installer with the vendored SwitchRecomp v190 Windows runtime used for local compilation. The previous binary ignored the game-code and data paths supplied by the RecompLauncher bridge and looked for `Aob-Audio-Update_code.dll` beside itself.
+- Apply the same corrected runtime to the RecompLauncher ZIP and the separate Setup installer; verify its SHA-256 during packaging.
+- The v1.2.4 preparation had completed successfully; this release fixes the subsequent game start.
+
 ## Release 1.2.4 — clean RecompLauncher package
 - Remove 58 stale `t*.o` object files from the RecompLauncher and source archives. Symbol inspection showed that these objects contain translated game functions (`F_800...`), so they were game-specific recompiled code and should never have shipped in a ROM-free package.
 - Keep only SwitchRecomp runtime/tool sources and the generic runtime binary; the user's own selected dump is compiled locally.

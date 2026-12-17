@@ -1,6 +1,6 @@
 param(
   [string]$SourceInstaller = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.4-Windows-x64-Setup.exe')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.5-Windows-x64-Setup.exe')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,6 +53,13 @@ try {
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
     Copy-Item -LiteralPath $file.FullName -Destination $target
   }
+  $currentRuntime = Join-Path $vendor 'bin\runtime_win64_win32.exe'
+  if (-not (Test-Path -LiteralPath $currentRuntime -PathType Leaf)) { throw "Current SwitchRecomp runtime not found: $currentRuntime" }
+  $expectedRuntimeHash = '217f1d8dbec8b9ce810531594990c05c7dbff96bd3fdee9658a4533fb601a1b4'
+  $runtimeHash = (Get-FileHash -LiteralPath $currentRuntime -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($runtimeHash -ne $expectedRuntimeHash) { throw "Unexpected SwitchRecomp runtime hash: $runtimeHash" }
+  Copy-Item -LiteralPath $currentRuntime -Destination (Join-Path $stage 'Aob-Audio-Update.exe') -Force
+  Write-Output "Using current path-aware SwitchRecomp runtime (SHA-256 $runtimeHash)."
   [IO.Compression.ZipFile]::CreateFromDirectory($stage, $payload, [IO.Compression.CompressionLevel]::Optimal, $false)
   $icon = Join-Path $root 'ArtOfBalance.ico'
   & $compiler /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /reference:Microsoft.CSharp.dll "/win32icon:$icon" "/resource:$payload,payload.zip" "/out:$output" (Join-Path $root 'InstallerSource-Bootstrapper.cs')
