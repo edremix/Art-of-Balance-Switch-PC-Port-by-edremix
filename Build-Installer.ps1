@@ -1,6 +1,6 @@
 param(
   [string]$SourceInstaller = (Join-Path $PSScriptRoot 'Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe'),
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.5-Windows-x64-Setup.exe')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.6-Windows-x64-Setup.exe')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +37,9 @@ try {
       }
     } finally { $archive.Dispose() }
   } finally { $stream.Dispose() }
+  foreach ($notice in @('LICENSE.txt', 'NOTICE.txt', 'libopus-LICENSE.txt')) {
+    Copy-Item -LiteralPath (Join-Path $root $notice) -Destination (Join-Path $stage $notice) -Force
+  }
   & (Join-Path $root 'Build-RecompLauncher.ps1') -OutputPath (Join-Path $stage 'AobRecompLauncher.exe')
   $vendor = Join-Path $root 'vendor\SwitchRecomp'
   if (-not (Test-Path -LiteralPath $vendor -PathType Container)) { throw "SwitchRecomp source tree not found: $vendor" }
@@ -46,7 +49,7 @@ try {
     Write-Output "Excluded $($gameObjects.Count) cached object files; generated game code must be compiled from the user's own dump."
   }
   foreach ($file in $vendorFiles) {
-    if ($file.Extension -in @('.o', '.obj')) { continue }
+    if ($file.Extension -in @('.o', '.obj', '.pyc') -or $file.FullName -match '[\\/]__pycache__[\\/]') { continue }
     if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Refusing a linked vendor file: $($file.FullName)" }
     $relative = $file.FullName.Substring($vendor.Length).TrimStart('\')
     $target = Join-Path (Join-Path $stage 'SwitchRecomp') $relative

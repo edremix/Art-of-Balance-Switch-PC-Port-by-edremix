@@ -13,7 +13,7 @@ internal static class AobRecompLauncher
     private const string RuntimeFile = "Aob-Audio-Update.exe";
     private const string ManagedCopyName = "game-files";
     private const string StateFile = "prepare.done";
-    private const string Version = "5";
+    private const string Version = "7";
 
     [STAThread]
     private static int Main(string[] args)
@@ -72,6 +72,15 @@ internal static class AobRecompLauncher
         Directory.CreateDirectory(data);
 
         string source = String.IsNullOrEmpty(input) ? target : Path.GetFullPath(input);
+        if (File.Exists(source))
+        {
+            if (!String.Equals(Path.GetExtension(source), ".nup", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.Error.WriteLine("wrong-input game Choose a .nup file, an extracted folder, or a prepared SwitchRecomp output folder.");
+                return 2;
+            }
+            return CompileExtractedGame(source, data);
+        }
         string sourceCode;
         string sourceData;
         string reason;
@@ -133,13 +142,18 @@ internal static class AobRecompLauncher
     {
         string target = Path.Combine(data, ManagedCopyName);
         string marker = Path.Combine(data, StateFile);
-        string fingerprint = SourceFingerprint(source);
-        if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
-            File.Exists(Path.Combine(target, CodeFile)) &&
-            Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
+        bool isNup = File.Exists(source);
+        string fingerprint = null;
+        if (!isNup)
         {
-            Console.WriteLine("progress 1 Already built");
-            return 0;
+            fingerprint = SourceFingerprint(source);
+            if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
+                File.Exists(Path.Combine(target, CodeFile)) &&
+                Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
+            {
+                Console.WriteLine("progress 1 Already built");
+                return 0;
+            }
         }
 
         string installRoot = AppDomain.CurrentDomain.BaseDirectory;
@@ -181,6 +195,21 @@ internal static class AobRecompLauncher
         // leave cpu.h and other runtime files missing forever.
         CopyTree(bundledTools, toolRoot, false, true);
 
+        if (isNup)
+        {
+            string staged = Path.Combine(data, "nup-source");
+            if (!RunNupPreparation(python, toolRoot, source, staged, data)) return 1;
+            source = staged;
+            fingerprint = SourceFingerprint(source);
+            if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
+                File.Exists(Path.Combine(target, CodeFile)) &&
+                Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
+            {
+                Console.WriteLine("progress 1 Already built");
+                return 0;
+            }
+        }
+
         Directory.CreateDirectory(target);
         string script = Path.Combine(toolRoot, "switchrecomp.py");
         string runtime = Path.Combine(installRoot, RuntimeFile);
@@ -188,6 +217,7 @@ internal static class AobRecompLauncher
         AppendArg(args, script);
         AppendArg(args, source);
         AppendArg(args, "--out"); AppendArg(args, "Aob-Audio-Update");
+        AppendArg(args, "--title"); AppendArg(args, "Art of Balance");
         AppendArg(args, "--outdir"); AppendArg(args, target);
         AppendArg(args, "--cc"); AppendArg(args, compiler);
         AppendArg(args, "--target"); AppendArg(args, "win64");
@@ -228,6 +258,52 @@ internal static class AobRecompLauncher
         File.WriteAllText(marker, fingerprint, new UTF8Encoding(false));
         Console.WriteLine("progress 1 Your game was recompiled locally");
         return 0;
+    }
+
+    private static bool RunNupPreparation(string python, string toolRoot, string input, string output, string data)
+    {
+        string script = Path.Combine(toolRoot, "tool", "nup", "prepare_nup.py");
+        if (!File.Exists(script))
+        {
+            Console.Error.WriteLine("wrong-input game The NUP import helper is missing from this RecompLauncher package.");
+            return false;
+        }
+        if (Directory.Exists(output) &&
+            (File.GetAttributes(output) & FileAttributes.ReparsePoint) != 0)
+        {
+            Console.Error.WriteLine("wrong-input game The NUP staging folder is a link or junction; choose another RecompLauncher data folder.");
+            return false;
+        }
+
+        Console.WriteLine("progress 0.1 Verifying and extracting your NUP");
+        var args = new StringBuilder();
+        AppendArg(args, script);
+        AppendArg(args, input);
+        AppendArg(args, output);
+        var start = new ProcessStartInfo(python, args.ToString());
+        start.WorkingDirectory = toolRoot;
+        start.UseShellExecute = false;
+        start.CreateNoWindow = true;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        start.EnvironmentVariables["PYTHONPATH"] = Path.Combine(toolRoot, "tool", "pylib");
+        using (Process child = Process.Start(start))
+        using (var log = new StreamWriter(Path.Combine(data, "nup-prepare.log"), false, new UTF8Encoding(false)))
+        {
+            object logLock = new object();
+            child.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e) { if (e.Data != null) { lock (logLock) { log.WriteLine(e.Data); log.Flush(); } Console.WriteLine("progress 0.4 " + e.Data); } };
+            child.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e) { if (e.Data != null) { lock (logLock) { log.WriteLine(e.Data); log.Flush(); } Console.Error.WriteLine(e.Data); } };
+            child.BeginOutputReadLine();
+            child.BeginErrorReadLine();
+            child.WaitForExit();
+            child.WaitForExit();
+            if (child.ExitCode != 0)
+            {
+                Console.Error.WriteLine("wrong-input game NUP validation or extraction failed. See nup-prepare.log in the RecompLauncher data folder.");
+                return false;
+            }
+        }
+        return true;
     }
 
     private static bool ConfirmToolchainDownload()

@@ -34,3 +34,9 @@ Background music decoders: dr_wav/dr_mp3 by David Reid and stb_vorbis by
 Sean Barrett and contributors. Their licenses are retained in tool/audio_decode/.
 Windows tool build libraries: SDL2, SDL2_image, SDL2_ttf (including FreeType and
 HarfBuzz); copyright/license notices are retained under tool/deps/.
+
+NUP reference implementation
+Copyright (c) a55uka, licensed under the MIT License.
+The NUP reader and verifier sources are included under vendor/SwitchRecomp/tool/nup/nup/.
+Source revision: a4840f06c94ddeb414eea5b33c9704ffe995f11c.
+The full MIT license is included as vendor/SwitchRecomp/tool/nup/LICENSE.txt.

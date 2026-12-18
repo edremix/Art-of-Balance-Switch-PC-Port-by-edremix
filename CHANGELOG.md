@@ -1,5 +1,13 @@
 # Changelog
 
+## Release 1.2.6 — NUP setup and title correction
+- Accept the unencrypted `.nup` format in RecompLauncher's Easy Setup and extract it locally after structural and deep file-hash verification.
+- Merge the base game with the highest-version matching update before recompilation; reject malformed packages and unsafe archive paths.
+- Accept a single combined `exefs/main` + `romfs` folder as the extracted-input route and clarify that separate folder selections and encrypted NSP/XCI inputs are not supported.
+- Keep `Aob-Audio-Update` as the output filename while writing the user-facing module and game-window title as `Art of Balance`.
+- Include the pinned MIT-licensed NUP reader/verifier source and its license in the release packages.
+- VirusTotal currently reports 11/73 detections for the v1.2.5 portable ZIP. This release does not attempt to conceal or evade antivirus detection; users should review the listed engines and report suspected false positives to those vendors.
+
 ## Release 1.2.5 — path-aware runtime hotfix
 - Replace the legacy runtime inherited from the v1.0 installer with the vendored SwitchRecomp v190 Windows runtime used for local compilation. The previous binary ignored the game-code and data paths supplied by the RecompLauncher bridge and looked for `Aob-Audio-Update_code.dll` beside itself.
 - Apply the same corrected runtime to the RecompLauncher ZIP and the separate Setup installer; verify its SHA-256 during packaging.

@@ -1,5 +1,5 @@
 param(
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.5-Source.zip')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.6-Source.zip')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -17,8 +17,8 @@ try {
   $tracked = @(& git -C $root ls-files)
   if ($LASTEXITCODE -ne 0 -or $tracked.Count -eq 0) { throw 'Could not enumerate tracked project source files.' }
   foreach ($relative in $tracked) {
-    if ([string]::IsNullOrWhiteSpace($relative) -or $relative -match '(^|[\\/])\.git([\\/]|$)|(^|[\\/])artifacts([\\/]|$)|(^|[\\/])audit([\\/]|$)') { continue }
-    if ([IO.Path]::GetExtension($relative) -in @('.o', '.obj', '.nup', '.nsp', '.xci', '.nca', '.sav')) { continue }
+    if ([string]::IsNullOrWhiteSpace($relative) -or $relative -match '(^|[\\/])\.git([\\/]|$)|(^|[\\/])artifacts([\\/]|$)|(^|[\\/])audit([\\/]|$)|(^|[\\/])__pycache__([\\/]|$)') { continue }
+    if ([IO.Path]::GetExtension($relative) -in @('.o', '.obj', '.pyc', '.nup', '.nsp', '.xci', '.nca', '.sav')) { continue }
     if ($relative -match '(^|[\\/])romfs([\\/]|$)|(^|[\\/])exefs([\\/]|$)|_code\.dll$|_data([\\/]|$)') { continue }
     $source = Join-Path $root $relative
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Tracked source file is missing: $relative" }
@@ -32,8 +32,8 @@ try {
   $vendorFiles = Get-ChildItem -LiteralPath $vendor -File -Recurse
   foreach ($file in $vendorFiles) {
     $relative = $file.FullName.Substring($vendor.Length).TrimStart('\')
-    if ($file.Extension -in @('.o', '.obj', '.nup', '.nsp', '.xci', '.nca', '.sav') -or
-        $relative -match '(^|[\\/])romfs([\\/]|$)|(^|[\\/])exefs([\\/]|$)|_code\.dll$|_data([\\/]|$)') { continue }
+    if ($file.Extension -in @('.o', '.obj', '.pyc', '.nup', '.nsp', '.xci', '.nca', '.sav') -or
+        $relative -match '(^|[\\/])romfs([\\/]|$)|(^|[\\/])exefs([\\/]|$)|(^|[\\/])__pycache__([\\/]|$)|_code\.dll$|_data([\\/]|$)') { continue }
     if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Refusing a linked vendor file: $($file.FullName)" }
     $target = Join-Path (Join-Path $stage 'vendor\SwitchRecomp') $relative
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null

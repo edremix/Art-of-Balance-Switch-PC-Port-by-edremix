@@ -4,18 +4,19 @@ This portable Windows x64 package contains the SwitchRecomp runtime binary, the 
 
 ## Easy Setup
 
-Choose one folder in RecompLauncher:
+Choose your own unencrypted `.nup` file, or one folder in RecompLauncher:
 
 - **Extracted source:** the parent folder containing both `exefs\main` and `romfs\`. The RomFS must already include the update. If RecompLauncher starts in one of those child folders, select that child directly; the importer also checks its parent for the sibling folder. RecompLauncher accepts one folder per input, so do not try to add `exefs` and `romfs` as two separate selections.
+- **NUP package:** provide a package containing the Art of Balance base game and update. The importer checks its title ID, package structure and every file hash, extracts the newest matching update over the base game, then recompiles locally. Add-on content is not imported.
 - **Prepared output:** one `*_code.dll` produced by SwitchRecomp and its matching `*_data\romfs` folder.
 
 For extracted source, the same RecompLauncher program compiles the code locally, then stores the generated code and game data in RecompLauncher's managed data folder. The first compilation asks before downloading portable Python and GCC; SwitchRecomp verifies the downloaded package checksums. These tools stay in this game's managed data folder and are not installed system-wide. Existing prepared output is copied into that folder. Game saves stay there too. Each launch synchronizes the bundled SwitchRecomp sources into the managed tool folder, so updating the RecompLauncher package also repairs incomplete tool files from earlier releases.
 
 ## The game dump players need
 
-Use a personal Nintendo Switch dump of *Art of Balance* that includes the base game and its update. The extracted-folder route expects a parent folder with `exefs\main` and an already updated `romfs\` directory. Apply the update before compiling.
+Use a personal Nintendo Switch dump of *Art of Balance* that includes the base game and its update. The easiest route is an unencrypted `.nup` package containing both; the importer validates its Art of Balance title ID and applies the newest matching update. The extracted-folder route expects a parent folder with `exefs\main` and an already updated `romfs\` directory.
 
-This release compiles an extracted `exefs/` + updated `romfs/` folder and imports existing SwitchRecomp output. Direct `.nup`, `.nsp`, or `.xci` ingestion is not implemented yet; NSP/XCI decryption and update extraction must be done first with the user's own keys. The generated code DLL is made locally from the selected copy and is not included in our release.
+This release compiles NUP and extracted `exefs/` + `romfs/` input, or imports existing SwitchRecomp output. Encrypted `.nsp` and `.xci` ingestion is not implemented; decrypt and extract them with your own keys first, then provide the combined extracted folder. The generated code DLL is made locally from the selected copy and is not included in our release.
 
 ## Launch outside RecompLauncher
 

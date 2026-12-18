@@ -1,3 +1,4 @@
 db3d3455024217786dd026b20d3872b3048ff63bf17b62751a6d785831047fbb  Art-of-Balance-PC-Port-v1.0-Bring-Your-Own-Game-Files.exe
-21c6992d6dc16200acb58ef2899e81eaf403fee998d5a173a8fa1575ba28a7ad  Art-of-Balance-PC-Port-v1.2.5-Windows-x64-Setup.exe
-6bbb03c24814ad43de3fbc297910b79083fbbb7b8f6b9e84f400661c2bbe3f72  Art-of-Balance-PC-Port-v1.2.5-Windows-x64.zip
+b8cd0bfa209ba71bcd1a1c4298532845821dd3c1227ad37c89aa24154b473f24  Art-of-Balance-PC-Port-v1.2.6-Windows-x64-Setup.exe
+8329bd5e7e1ae77b4b5e911048501f2028d4857a99bbafd9efe2f32c548d81f2  Art-of-Balance-PC-Port-v1.2.6-Windows-x64.zip
+37a42056f95343c5d3945ec115c50c24c93b59200f7be00bb66a9a9d19fd725f  Art-of-Balance-PC-Port-v1.2.6-Source.zip

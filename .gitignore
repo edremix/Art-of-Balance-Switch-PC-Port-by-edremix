@@ -1,6 +1,8 @@
 # Never commit copyrighted game dumps, extracted game content, or save data.
 *.o
 *.obj
+*.pyc
+__pycache__/
 *.nsp
 *.xci
 *.nro
