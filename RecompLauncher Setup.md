@@ -1,4 +1,6 @@
-# Art of Balance — RecompLauncher setup
+# Art of Balance — RecompLauncher setup (GitHub release 1.2.8)
+
+The [v1.2.8 release](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/tag/v1.2.8) restores unencrypted NUP selection. GitHub publication does not establish approval of this version in the launcher catalog.
 
 This portable Windows x64 package contains the SwitchRecomp runtime binary, the complete runtime source headers used during recompilation, the recompilation tools, and the RecompLauncher profile. Cached compiler object files are excluded because they can contain game-specific recompiled code. The package does not contain game code, game assets, keys, or save data.
 

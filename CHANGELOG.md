@@ -1,5 +1,15 @@
 # Changelog
 
+## Release 1.2.8 — NUP setup restored
+
+- Restores an unencrypted NUP file selector in themed setup, standalone launcher and RecompLauncher, or use extracted ExeFS and updated RomFS folders.
+- Base game and update are validated and merged locally before recompilation. Encrypted NSP/XCI inputs are not supported.
+- Published separate Windows installer, portable ZIP, source ZIP and SHA-256 checksums. No game content/keys are included; unsigned executable warnings do not establish a safety verdict.
+
+## Release 1.2.7 — extracted-folder setup
+
+- The setup accepted extracted game folders only; NUP selection was restored in 1.2.8.
+
 ## Release 1.2.6 — NUP setup and title correction
 - Accept the unencrypted `.nup` format in RecompLauncher's Easy Setup and extract it locally after structural and deep file-hash verification.
 - Merge the base game with the highest-version matching update before recompilation; reject malformed packages and unsafe archive paths.
