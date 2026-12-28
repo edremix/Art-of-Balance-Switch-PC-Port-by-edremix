@@ -2,6 +2,8 @@
 
 These results describe local checks on the developer PC. They do not represent a RecompLauncher team review or a cross-machine compatibility claim. No game dump, extracted game content, save data, or recompiled game DLL is included in this repository.
 
+The developer reports that the **published v1.2.8 build installed through RecompLauncher starts**. That is a separate, user-confirmed result from the source-runtime smoke test below; it does not demonstrate that the newly source-built runtime works.
+
 ## Passed checks
 
 | Check | Result |
@@ -20,11 +22,11 @@ The newly source-built runtime did not reach its first frame on the local Window
 - The same source-built runtime was tested separately with the previously used local game-code DLL and matching local game data. It also stayed at `frames=0` and displayed no game image.
 - Changing the local test renderer setting to the native Vulkan path did not change the result.
 
-This isolates the regression to the source-built runtime path; it does not establish a root cause. The pinned-source runtime is **not ready for a replacement release** until the first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
+The source-built runtime and the published v1.2.8 runtime are distinct artifacts, and the published RecompLauncher installation is reported to start. This points to a difference in the runtime artifacts, but does not establish the root cause. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
 
 ## Not verified
 
-- Gameplay from the pinned-source runtime, including menus, audio, controller input, and physics.
+- Gameplay from the pinned-source runtime, including menus, audio, controller input, and physics. The reported v1.2.8 startup has not been independently repeated in this test session.
 - Full-game completion or testing on another PC.
 - A reproducible source-to-binary mapping for the published v1.2.8 assets.
 - Clearance of the separate RecompLauncher security review.
