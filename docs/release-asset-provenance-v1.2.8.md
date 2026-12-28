@@ -20,6 +20,10 @@ The SHA-256 values below are GitHub's published release-asset digests:
 
 The release tag and source/build commit are different Git commits. The v1.2.8 assets predate the source/build record, and no build log or immutable artifact manifest ties those exact asset bytes to commit `1876575ea910fd917bcda0a46bf32b4cc192d001`. Their source-to-binary mapping is therefore **unverified**. The existing assets are left unchanged.
 
+### Development-history clarification
+
+The developer reports that early development used extracted ExeFS/RomFS folders, and that the personal NUP was created from an NSP later, after that work was already well underway. The developer also reports that build and release files were mixed during repeated RecompLauncher iterations. This history explains why the exact historical asset lineage is difficult to establish; it does not identify which file produced each v1.2.8 asset. The reported mixing could have contributed to confusing or inconsistent security-scan results, but no causal link to any specific VirusTotal detection has been established.
+
 ## Source-built runtime evidence
 
 A local runtime built from the pinned SwitchRECOMP v190 source and the recorded toolchain has SHA-256 `10d3fbd8a6a08dcf6938e38abec4969b0da81f2e013683a543af6a05155997b5`. This hash identifies a local build result; it is not the digest of a v1.2.8 release asset and must not be used to claim that the historical setup or portable archive contains that runtime.
