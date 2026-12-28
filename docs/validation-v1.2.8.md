@@ -29,7 +29,11 @@ The newly source-built runtime did not reach its first frame on the local Window
 - Afterward, the extracted folder used for the source build and the data folder from the previously used local test were compared locally: both had the same `exefs/main` and all 1,697 RomFS files matched by path and content. The original NUP file is not currently mounted, so a byte-for-byte NUP-import-versus-folder comparison could not be repeated.
 - Changing the local test renderer setting to the native Vulkan path did not change the result.
 
-The controlled tests show that both the current source build and the unmodified prebuilt v190 runtime stall, while the v1.2.8-matching runtime renders with the same game files. This points to a behavioral difference between the historical v1.2.8 runtime and the available v190 baseline. The exact missing/changed code or build condition remains unknown. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
+The controlled tests show that both the current source build and the unmodified prebuilt v190 runtime stall, while the v1.2.8-matching runtime renders with the same game files. This points to a behavioral difference between the historical v1.2.8 runtime and the available v190 baseline. The exact missing/changed code or build condition remains unknown.
+
+## Historical project note
+
+The prior v1.2.8 project README says that the release used the known-good runtime and deliberately left out `Build-Runtime.ps1` because rebuilding with the then-available local compiler output reproduced the black-screen regression. The v1.2.7 changelog also records resolving RecompLauncher’s black screen by staging the known-good v190 runtime beside the prepared game files. These historical notes agree with the controlled runtime comparison above. The later source branch reintroduced runtime rebuilding as a release step without a passing first-frame test; that release path must remain blocked until the runtime source/build is corrected and validated. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
 
 ## Not verified
 
