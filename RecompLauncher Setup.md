@@ -22,7 +22,7 @@ When you press **Play**, the launcher starts the same `AobRecompLauncher.exe` in
 
 ## Launch outside RecompLauncher
 
-Start `AobRecompLauncher.exe` outside RecompLauncher to open the branded setup window. It offers separate buttons for an extracted folder and a `.nup` file, then prepares the game when you press **Prepare and Play**. The first compilation asks before downloading the local compiler tools. To configure settings, edit `Aob-Audio-Update.ini` next to `Aob-Audio-Update.exe`.
+Start `AobRecompLauncher.exe` outside RecompLauncher to open the branded setup window. It offers separate buttons for an extracted folder and a `.nup` file, then prepares the game when you press **Prepare and Play**. The first compilation asks before downloading the local compiler tools. The game runtime is `Art-of-Balance.exe`; its matching code and data files use the same `Art-of-Balance` base name. Existing installs migrate their `Aob-Audio-Update.ini` settings on first launch and their prepared game files and missing saves on the next setup or play.
 
 ## Compatibility
 

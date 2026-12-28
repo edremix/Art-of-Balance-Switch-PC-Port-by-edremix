@@ -227,13 +227,18 @@ internal static class Bootstrapper
                 RunLocalRecompiler(form, destination, source, work, false);
             }
             string output = Path.Combine(work, "game-files");
-            string compiledCode = Path.Combine(output, "Aob-Audio-Update_code.dll");
-            string compiledData = Path.Combine(output, "Aob-Audio-Update_data");
+            string compiledCode = Path.Combine(output, "Art-of-Balance_code.dll");
+            string compiledData = Path.Combine(output, "Art-of-Balance_data");
+            if (!File.Exists(compiledCode) || !Directory.Exists(compiledData))
+            {
+                compiledCode = Path.Combine(output, "Aob-Audio-Update_code.dll");
+                compiledData = Path.Combine(output, "Aob-Audio-Update_data");
+            }
             if (!File.Exists(compiledCode) || !Directory.Exists(Path.Combine(compiledData, "romfs")))
                 throw new InvalidDataException("The local build did not produce the expected game code and RomFS output. Review the build log in the setup workspace.");
             RejectReparsePoint(compiledCode);
-            CopyDirectory(compiledData, Path.Combine(destination, "Aob-Audio-Update_data"));
-            File.Copy(compiledCode, Path.Combine(destination, "Aob-Audio-Update_code.dll"), true);
+            CopyDirectory(compiledData, Path.Combine(destination, "Art-of-Balance_data"));
+            File.Copy(compiledCode, Path.Combine(destination, "Art-of-Balance_code.dll"), true);
             SafeDeleteTree(work);
             SafeDeleteTree(Path.Combine(destination, "SwitchRecomp"));
             string bridge = Path.Combine(destination, "AobRecompLauncher.exe");

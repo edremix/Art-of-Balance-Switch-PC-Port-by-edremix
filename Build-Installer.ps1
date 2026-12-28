@@ -1,5 +1,5 @@
 param(
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.8-Windows-x64-Setup.exe')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.9-Windows-x64-Setup.exe')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -9,7 +9,7 @@ $root = [IO.Path]::GetFullPath($PSScriptRoot)
 $output = [IO.Path]::GetFullPath($OutputPath)
 $outputDir = [IO.Path]::GetDirectoryName($output)
 if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) { [IO.Directory]::CreateDirectory($outputDir) | Out-Null }
-$runtime = Join-Path $root 'Aob-Audio-Update.exe'
+$runtime = Join-Path $root 'Art-of-Balance.exe'
 if (-not (Test-Path -LiteralPath $runtime -PathType Leaf)) { throw 'Build the runtime from the pinned source first with Build-Runtime.ps1.' }
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $compiler)) { $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
@@ -19,7 +19,7 @@ $stage = Join-Path ([IO.Path]::GetTempPath()) ('aob-installer-' + [Guid]::NewGui
 $payload = Join-Path ([IO.Path]::GetTempPath()) ('aob-installer-payload-' + [Guid]::NewGuid().ToString('N') + '.zip')
 [IO.Directory]::CreateDirectory($stage) | Out-Null
 try {
-  $files = @('Aob-Audio-Update.exe','Aob-Audio-Update.ini','Aob-Launcher.ps1','Aob-Launcher.cmd','ArtOfBalance.ico','LICENSE.txt','NOTICE.txt','libopus-LICENSE.txt','Installation Guide.md','Setup Guide.md')
+  $files = @('Art-of-Balance.exe','Art-of-Balance.ini','Aob-Launcher.ps1','Aob-Launcher.cmd','ArtOfBalance.ico','LICENSE.txt','NOTICE.txt','libopus-LICENSE.txt','Installation Guide.md','Setup Guide.md')
   foreach ($relative in $files) {
     $source = Join-Path $root $relative
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Required build input is missing: $relative" }

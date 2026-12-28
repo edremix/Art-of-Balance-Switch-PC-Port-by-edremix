@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory = $true)][string]$Python,
   [Parameter(Mandatory = $true)][string]$Compiler,
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'Aob-Audio-Update.exe')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'Art-of-Balance.exe')
 )
 
 $ErrorActionPreference = 'Stop'

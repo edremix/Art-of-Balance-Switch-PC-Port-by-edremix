@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath($PSScriptRoot)
 & (Join-Path $root 'Build-Runtime.ps1') -Python $Python -Compiler $Compiler
 if ($LASTEXITCODE -ne 0) { throw 'Runtime build failed.' }
-Copy-Item -LiteralPath (Join-Path $root 'Build-Provenance.json') -Destination (Join-Path $root 'docs\runtime-build-provenance-v1.2.8.json') -Force
+Copy-Item -LiteralPath (Join-Path $root 'Build-Provenance.json') -Destination (Join-Path $root 'docs\runtime-build-provenance-v1.2.9.json') -Force
 & (Join-Path $root 'Build-Installer.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
 & (Join-Path $root 'Build-PortableZip.ps1')

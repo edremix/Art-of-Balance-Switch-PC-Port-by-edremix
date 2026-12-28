@@ -10,12 +10,15 @@ using System.Threading.Tasks;
 // or import an already recompiled SwitchRecomp output, then start the native runtime.
 internal static class AobRecompLauncher
 {
-    private const string CodeFile = "Aob-Audio-Update_code.dll";
-    private const string DataFolder = "Aob-Audio-Update_data";
-    private const string RuntimeFile = "Aob-Audio-Update.exe";
+    private const string CodeFile = "Art-of-Balance_code.dll";
+    private const string DataFolder = "Art-of-Balance_data";
+    private const string RuntimeFile = "Art-of-Balance.exe";
+    private const string LegacyIniFile = "Aob-Audio-Update.ini";
+    private const string LegacyCodeFile = "Aob-Audio-Update_code.dll";
+    private const string LegacyDataFolder = "Aob-Audio-Update_data";
     private const string ManagedCopyName = "game-files";
     private const string StateFile = "prepare.done";
-    private const string Version = "6";
+    private const string Version = "7";
 
     [STAThread]
     private static int Main(string[] args)
@@ -40,10 +43,12 @@ internal static class AobRecompLauncher
                 if (String.IsNullOrEmpty(data))
                     data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Art of Balance Switch PC-Port by edremix", "recompdata");
                 data = Path.GetFullPath(data);
+                MigrateLegacyIni();
                 return RunStandaloneWizard(data);
             }
             if (String.IsNullOrEmpty(data)) throw new InvalidOperationException("RecompLauncher did not provide its data folder.");
             data = Path.GetFullPath(data);
+            MigrateLegacyIni();
             if (mode == "--prepare") return Prepare(input, data, romfsInput);
             if (mode == "--play") return Play(data, passthrough.ToString());
             throw new InvalidOperationException("Unknown launch mode.");
@@ -168,6 +173,7 @@ internal static class AobRecompLauncher
         string target = Path.Combine(data, ManagedCopyName);
         string marker = Path.Combine(data, StateFile);
         Directory.CreateDirectory(data);
+        MigrateLegacyManagedPair(target);
 
         string source = String.IsNullOrEmpty(input) ? target : Path.GetFullPath(input);
         string sourceCode;
@@ -261,7 +267,7 @@ internal static class AobRecompLauncher
         var args = new StringBuilder();
         AppendArg(args, script);
         AppendArg(args, source);
-        AppendArg(args, "--out"); AppendArg(args, "Aob-Audio-Update");
+        AppendArg(args, "--out"); AppendArg(args, "Art-of-Balance");
         AppendArg(args, "--outdir"); AppendArg(args, target);
         AppendArg(args, "--cc"); AppendArg(args, compiler);
         AppendArg(args, "--target"); AppendArg(args, "win64");
@@ -527,12 +533,11 @@ internal static class AobRecompLauncher
         string runtime = Path.Combine(target, RuntimeFile);
         string reason;
         if (!File.Exists(runtimeSource)) throw new FileNotFoundException("The SwitchRecomp runtime is missing from this release folder.", runtimeSource);
+        MigrateLegacyManagedPair(target);
         if (!IsPreparedFolder(target, out reason)) throw new InvalidDataException("Game files are not set up: " + reason);
 
-        // The game-code DLL and its _data folder belong together. Run the runtime
-        // beside that managed pair so it can resolve both by basename. Use the
-        // runtime is rebuilt from the repository's pinned SwitchRECOMP source and
-        // copied beside its matching game-code/data pair for deterministic lookup.
+        // The runtime resolves its code DLL and data folder from its own basename.
+        // Copy the runtime beside the matched Art-of-Balance sidecar files.
         Directory.CreateDirectory(target);
         File.Copy(runtimeSource, runtime, true);
         string iniSource = Path.Combine(basePath, Path.ChangeExtension(RuntimeFile, ".ini"));
@@ -549,6 +554,39 @@ internal static class AobRecompLauncher
         {
             child.WaitForExit();
             return child.ExitCode;
+        }
+    }
+
+    private static void MigrateLegacyIni()
+    {
+        string root = AppDomain.CurrentDomain.BaseDirectory;
+        string current = Path.Combine(root, Path.ChangeExtension(RuntimeFile, ".ini"));
+        string legacy = Path.Combine(root, LegacyIniFile);
+        if (!File.Exists(current) && File.Exists(legacy)) File.Copy(legacy, current);
+    }
+
+    private static void MigrateLegacyManagedPair(string target)
+    {
+        string oldCode = Path.Combine(target, LegacyCodeFile);
+        string oldData = Path.Combine(target, LegacyDataFolder);
+        string newCode = Path.Combine(target, CodeFile);
+        string newData = Path.Combine(target, DataFolder);
+        if (!File.Exists(oldCode) || !Directory.Exists(Path.Combine(oldData, "romfs"))) return;
+
+        if (!File.Exists(newCode)) File.Copy(oldCode, newCode);
+        // Merge missing files into a partially migrated directory as well.
+        CopyTree(oldData, newData, true, false);
+        string oldSave = Path.Combine(oldData, "save", "user");
+        string newSave = Path.Combine(newData, "save", "user");
+        if (Directory.Exists(oldSave)) CopyTree(oldSave, newSave, true, false);
+
+        if (File.Exists(newCode) && Directory.Exists(Path.Combine(newData, "romfs")))
+        {
+            if (File.Exists(oldCode))
+            {
+                string retiredCode = oldCode + ".legacy-" + DateTime.UtcNow.Ticks.ToString();
+                File.Move(oldCode, retiredCode);
+            }
         }
     }
 

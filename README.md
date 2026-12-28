@@ -53,6 +53,8 @@ The portable Windows x64 release archive includes `recomplauncher.json`. In Reco
 
 The source build pins SwitchRECOMP v190 to commit `713c8618689afb26b904673a0f2f9901eb6baf7b` and records the port patch in `patches/switchrecomp-v190-aob.patch`. `Build-Release.ps1` rebuilds the runtime from that source target, compiles the installer and standalone launcher, and creates the portable and source archives. Pass absolute paths to Python 3.14 and `x86_64-w64-mingw32-gcc.exe`; the build records tool versions and hashes in `Build-Provenance.json`. The source archive contains source and build scripts only, without any compiled executables, game dump, keys, or recompiled game-code DLL. See [SwitchRECOMP pin and build details](UPSTREAM-SWITCHRECOMP.md).
 
+The v1.2.8 release assets remain unchanged and use the historical `Aob-Audio-Update.exe` name. The next source-build package uses the matched `Art-of-Balance.exe`, `Art-of-Balance_code.dll`, and `Art-of-Balance_data` names, so RecompLauncher can identify the game by name and the runtime can find its sidecars. Existing RecompLauncher installs migrate their prepared pair and missing save files when setup or play next runs. The new source-built runtime has not passed first-frame validation, so v1.2.9 build outputs are candidates only and must not be published until that regression is fixed and retested.
+
 The v1.2.8 package runtime and the local v190 runtime binary are different files (different sizes and SHA-256 hashes). The old runtime's exact build provenance is unverified. This source branch removes that binary from the source target and describes a reproducible build from the pinned source. RecompLauncher security review remains open until its team clears the package.
 
 ## Recommended settings
