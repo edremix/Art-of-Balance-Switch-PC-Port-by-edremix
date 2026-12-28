@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 # SwitchRECOMP source pin and local changes
 
 ## Upstream pin
@@ -5,9 +6,19 @@
 - Repository: <https://github.com/SwitchRECOMP-Dev/SwitchRECOMP>
 - Release tag: `v190`
 - Resolved commit: `713c8618689afb26b904673a0f2f9901eb6baf7b`
+- Pinned source tree: <https://github.com/SwitchRECOMP-Dev/SwitchRECOMP/tree/713c8618689afb26b904673a0f2f9901eb6baf7b>
 - License and notices: preserve the upstream AGPL-3.0 license, copyright notice, and `vendor/SwitchRecomp/NOTICE.txt` when redistributing source or binaries.
 
 The project vendors the CLI/runtime source subset needed for this port. It does not vendor upstream GUI/application projects or test content that is not used by the build. The subset is under `vendor/SwitchRecomp`. Port-specific edits are recorded in `patches/switchrecomp-v190-aob.patch` and the incremental `patches/aob-v190-runtime-fixes.patch`; port-only files include `nup_import.py` and `runtime/switchrecomp_win_compat.c`.
+
+## Public patch and format references
+
+The two port patches are authored for this project and are applied in this order to the pinned v190 source:
+
+1. [`switchrecomp-v190-aob.patch`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/4f6f6bdbb76895bfeb0b88af8d8cefc2f535f772/patches/switchrecomp-v190-aob.patch)
+2. [`aob-v190-runtime-fixes.patch`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/4f6f6bdbb76895bfeb0b88af8d8cefc2f535f772/patches/aob-v190-runtime-fixes.patch)
+
+The NUP importer is a project-written parser of the public [NUP v1 format specification](https://github.com/a55uka/nup/blob/a4840f06c94ddeb414eea5b33c9704ffe995f11c/SPEC.md), pinned at commit `a4840f06c94ddeb414eea5b33c9704ffe995f11c`. That specification's repository carries an [MIT license](https://github.com/a55uka/nup/blob/a4840f06c94ddeb414eea5b33c9704ffe995f11c/LICENSE). The importer does not use or copy a decryptor and does not accept encrypted NSP/XCI input.
 
 The incremental runtime patch includes two original Art of Balance fragment-shader translations used by the deferred framebuffer passes, plus removal of an unused uniform declaration that crashes the AMD OpenGL compiler. It also supplies a generated neutral JPEG for the PC profile-image service, which the game queries during startup. The JPEG contains no game assets. These source changes are built into the runtime by `Build-Runtime.ps1`.
 
