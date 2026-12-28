@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
+using System.Drawing;
+using System.Threading.Tasks;
 
 // RecompLauncher bridge: compile the player's extracted Switch game folder locally,
 // or import an already recompiled SwitchRecomp output, then start the native runtime.
@@ -13,7 +15,7 @@ internal static class AobRecompLauncher
     private const string RuntimeFile = "Aob-Audio-Update.exe";
     private const string ManagedCopyName = "game-files";
     private const string StateFile = "prepare.done";
-    private const string Version = "7";
+    private const string Version = "6";
 
     [STAThread]
     private static int Main(string[] args)
@@ -38,19 +40,7 @@ internal static class AobRecompLauncher
                 if (String.IsNullOrEmpty(data))
                     data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Art of Balance Switch PC-Port by edremix", "recompdata");
                 data = Path.GetFullPath(data);
-                string cached = Path.Combine(data, ManagedCopyName);
-                string reason;
-                if (!IsPreparedFolder(cached, out reason))
-                {
-                    using (var picker = new FolderBrowserDialog())
-                    {
-                        picker.Description = "Choose the parent folder that contains both exefs and the updated romfs. You may also choose either exefs or romfs directly when they are sibling folders.";
-                        picker.ShowNewFolderButton = false;
-                        if (picker.ShowDialog() != DialogResult.OK) return 0;
-                        if (Prepare(picker.SelectedPath, data, null) != 0) return 1;
-                    }
-                }
-                return Play(data, passthrough.ToString());
+                return RunStandaloneWizard(data);
             }
             if (String.IsNullOrEmpty(data)) throw new InvalidOperationException("RecompLauncher did not provide its data folder.");
             data = Path.GetFullPath(data);
@@ -60,9 +50,117 @@ internal static class AobRecompLauncher
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine(ex.Message);
+            bool launchedByRecompLauncher = Array.Exists(args, delegate(string arg) { return arg == "--prepare" || arg == "--play"; });
+            if (launchedByRecompLauncher) Console.Error.WriteLine(ex.ToString());
+            else MessageBox.Show(ex.ToString(), "Art of Balance launcher could not start", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
+    }
+
+    private static int RunStandaloneWizard(string data)
+    {
+        string selected = Path.Combine(data, ManagedCopyName);
+        string initialReason;
+        if (!IsPreparedFolder(selected, out initialReason)) selected = null;
+        var form = new Form
+        {
+            Text = "Art of Balance — PC Port by edremix",
+            ClientSize = new Size(700, 430),
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            StartPosition = FormStartPosition.CenterScreen,
+            BackColor = Color.FromArgb(38, 25, 16),
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI", 10f)
+        };
+        try { form.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+
+        var header = new Panel { Dock = DockStyle.Top, Height = 84, BackColor = Color.FromArgb(57, 37, 21) };
+        header.Controls.Add(new Label { Left = 24, Top = 16, Width = 650, Height = 30, Text = "ART OF BALANCE  ·  PC PORT", Font = new Font("Segoe UI", 16f, FontStyle.Bold), ForeColor = Color.FromArgb(255, 197, 50) });
+        header.Controls.Add(new Label { Left = 26, Top = 50, Width = 620, Height = 20, Text = "Setup and launch  ·  by edremix", ForeColor = Color.FromArgb(220, 195, 164) });
+        form.Controls.Add(header);
+
+        var heading = new Label { Left = 26, Top = 105, Width = 640, Height = 24, Text = "Select your game folder or NUP file", Font = new Font("Segoe UI", 12f, FontStyle.Bold) };
+        form.Controls.Add(heading);
+        form.Controls.Add(new Label { Left = 26, Top = 138, Width = 642, Height = 44, Text = "Choose an extracted folder containing exefs\\main and updated romfs, or your unencrypted .nup package containing the base game and update. NUP files are checked and unpacked locally.", ForeColor = Color.FromArgb(220, 220, 220) });
+        form.Controls.Add(new Label { Left = 26, Top = 184, Width = 642, Height = 38, Text = "Encrypted .nsp and .xci files are not supported. They are never decrypted by this launcher.", ForeColor = Color.FromArgb(255, 197, 50) });
+
+        var path = new TextBox { Left = 26, Top = 232, Width = 642, Height = 30, ReadOnly = true, Text = selected ?? "", BackColor = Color.FromArgb(24, 17, 12), ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+        var browseFolder = new Button { Left = 26, Top = 273, Width = 176, Height = 34, Text = "Choose Folder…", BackColor = Color.FromArgb(74, 48, 27), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        var browseNup = new Button { Left = 212, Top = 273, Width = 176, Height = 34, Text = "Choose NUP File…", BackColor = Color.FromArgb(74, 48, 27), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        browseFolder.FlatAppearance.BorderColor = Color.FromArgb(170, 124, 66);
+        browseNup.FlatAppearance.BorderColor = Color.FromArgb(170, 124, 66);
+        browseFolder.Click += delegate
+        {
+            using (var picker = new FolderBrowserDialog())
+            {
+                picker.Description = "Select the extracted Art of Balance folder containing exefs\\main and updated romfs, or select either sibling folder.";
+                picker.ShowNewFolderButton = false;
+                if (picker.ShowDialog(form) == DialogResult.OK) { selected = picker.SelectedPath; path.Text = selected; }
+            }
+        };
+        browseNup.Click += delegate
+        {
+            using (var picker = new OpenFileDialog())
+            {
+                picker.Title = "Select your unencrypted Art of Balance NUP package";
+                picker.Filter = "NUP game package (*.nup)|*.nup|All files (*.*)|*.*";
+                picker.CheckFileExists = true;
+                picker.Multiselect = false;
+                if (picker.ShowDialog(form) == DialogResult.OK) { selected = picker.FileName; path.Text = selected; }
+            }
+        };
+        form.Controls.Add(path); form.Controls.Add(browseFolder); form.Controls.Add(browseNup);
+
+        var status = new Label { Left = 26, Top = 319, Width = 640, Height = 42, Text = "First setup may take several minutes while the game code is compiled.", ForeColor = Color.FromArgb(205, 190, 174) };
+        form.Controls.Add(status);
+        var play = new Button { Left = 492, Top = 377, Width = 176, Height = 36, Text = "Prepare and Play", BackColor = Color.FromArgb(255, 197, 50), ForeColor = Color.FromArgb(38, 25, 16), Font = new Font("Segoe UI", 10f, FontStyle.Bold), FlatStyle = FlatStyle.Flat };
+        play.FlatAppearance.BorderSize = 0;
+        var cancel = new Button { Left = 382, Top = 377, Width = 98, Height = 36, Text = "Close", BackColor = Color.FromArgb(74, 48, 27), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        cancel.FlatAppearance.BorderColor = Color.FromArgb(170, 124, 66);
+        cancel.Click += delegate { form.Close(); };
+        play.Click += delegate
+        {
+            bool selectedFolder = !String.IsNullOrEmpty(selected) && Directory.Exists(selected);
+            bool selectedNup = !String.IsNullOrEmpty(selected) && File.Exists(selected) && String.Equals(Path.GetExtension(selected), ".nup", StringComparison.OrdinalIgnoreCase);
+            if (!selectedFolder && !selectedNup)
+            {
+                MessageBox.Show(form, "Choose an extracted game folder or an unencrypted .nup file first.", "Game files required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            play.Enabled = false; browseFolder.Enabled = false; browseNup.Enabled = false;
+            status.Text = "Preparing your game. Keep this window open; the first compile can take several minutes.";
+            Task.Run(delegate
+            {
+                int result = 1;
+                string failure = null;
+                try
+                {
+                    result = Prepare(selected, data, null);
+                    if (result == 0)
+                    {
+                        form.BeginInvoke((Action)delegate { status.Text = "Starting the game…"; form.Hide(); });
+                        result = Play(data, "");
+                    }
+                }
+                catch (Exception ex) { failure = ex.Message; }
+                form.BeginInvoke((Action)delegate
+                {
+                    if (result == 0) form.Close();
+                    else
+                    {
+                        form.Show(); play.Enabled = true; browseFolder.Enabled = true; browseNup.Enabled = true;
+                        status.Text = "Setup failed. See recompile.log in the data folder for details.";
+                        string detail = String.IsNullOrEmpty(failure) ? "Check recompile.log in the local data folder for details." : failure;
+                        MessageBox.Show(form, "The game could not be prepared or started.\n\n" + detail, "Art of Balance setup failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                });
+            });
+        };
+        form.Controls.Add(play); form.Controls.Add(cancel);
+        Application.Run(form);
+        return 0;
     }
 
     private static int Prepare(string input, string data, string romfsInput)
@@ -72,18 +170,11 @@ internal static class AobRecompLauncher
         Directory.CreateDirectory(data);
 
         string source = String.IsNullOrEmpty(input) ? target : Path.GetFullPath(input);
-        if (File.Exists(source))
-        {
-            if (!String.Equals(Path.GetExtension(source), ".nup", StringComparison.OrdinalIgnoreCase))
-            {
-                Console.Error.WriteLine("wrong-input game Choose a .nup file, an extracted folder, or a prepared SwitchRecomp output folder.");
-                return 2;
-            }
-            return CompileExtractedGame(source, data);
-        }
         string sourceCode;
         string sourceData;
         string reason;
+        if (File.Exists(source) && String.Equals(Path.GetExtension(source), ".nup", StringComparison.OrdinalIgnoreCase))
+            return CompileNupGame(source, data);
         bool isPrepared = TryFindPreparedGame(source, out sourceCode, out sourceData, out reason);
         string extractedSource;
         if (!isPrepared && TryResolveExtractedGameFolder(source, romfsInput, data, out extractedSource))
@@ -140,75 +231,29 @@ internal static class AobRecompLauncher
 
     private static int CompileExtractedGame(string source, string data)
     {
+        return CompileExtractedGame(source, data, null);
+    }
+
+    private static int CompileExtractedGame(string source, string data, string fingerprintOverride)
+    {
         string target = Path.Combine(data, ManagedCopyName);
         string marker = Path.Combine(data, StateFile);
-        bool isNup = File.Exists(source);
-        string fingerprint = null;
-        if (!isNup)
+        string fingerprint = String.IsNullOrEmpty(fingerprintOverride) ? SourceFingerprint(source) : fingerprintOverride;
+        if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
+            File.Exists(Path.Combine(target, CodeFile)) &&
+            Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
         {
-            fingerprint = SourceFingerprint(source);
-            if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
-                File.Exists(Path.Combine(target, CodeFile)) &&
-                Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
-            {
-                Console.WriteLine("progress 1 Already built");
-                return 0;
-            }
+            Console.WriteLine("progress 1 Already built");
+            return 0;
         }
+
+        int toolFailure;
+        string toolRoot;
+        if (!EnsureToolchain(data, out toolRoot, out toolFailure)) return toolFailure;
 
         string installRoot = AppDomain.CurrentDomain.BaseDirectory;
-        string bundledTools = Path.Combine(installRoot, "SwitchRecomp");
-        string toolRoot = Path.Combine(data, "switchrecomp-tools");
-        if (!Directory.Exists(bundledTools) || !File.Exists(Path.Combine(bundledTools, "switchrecomp.py")))
-        {
-            Console.Error.WriteLine("wrong-input game The RecompLauncher package is missing its SwitchRecomp tools. Install the latest package.");
-            return 2;
-        }
-
-        Console.WriteLine("progress 0.05 Preparing the local recompilation tools");
-        if (!Directory.Exists(Path.Combine(toolRoot, "python")) || !File.Exists(Path.Combine(toolRoot, "gcc", "Library", "bin", "x86_64-w64-mingw32-gcc.exe")))
-        {
-            if (!ConfirmToolchainDownload())
-            {
-                Console.Error.WriteLine("wrong-input game Setup cancelled. Recompilation tools were not downloaded.");
-                return 2;
-            }
-            CopyTree(bundledTools, toolRoot, true);
-            if (!RunInstaller(Path.Combine(toolRoot, "Install.bat"), toolRoot)) return 1;
-        }
-        else if (!Directory.Exists(toolRoot))
-        {
-            CopyTree(bundledTools, toolRoot, true);
-        }
-
         string python = Path.Combine(toolRoot, "python", "python.exe");
         string compiler = Path.Combine(toolRoot, "gcc", "Library", "bin", "x86_64-w64-mingw32-gcc.exe");
-        if (!File.Exists(python) || !File.Exists(compiler))
-        {
-            Console.Error.WriteLine("wrong-input game The local Python/GCC setup is incomplete. Run setup again and keep the network connection available.");
-            return 1;
-        }
-
-        // Keep the managed copy in sync with this release. Players may already have
-        // Python/GCC installed from an older package whose SwitchRecomp runtime
-        // sources were incomplete; updating only when the compiler is absent would
-        // leave cpu.h and other runtime files missing forever.
-        CopyTree(bundledTools, toolRoot, false, true);
-
-        if (isNup)
-        {
-            string staged = Path.Combine(data, "nup-source");
-            if (!RunNupPreparation(python, toolRoot, source, staged, data)) return 1;
-            source = staged;
-            fingerprint = SourceFingerprint(source);
-            if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
-                File.Exists(Path.Combine(target, CodeFile)) &&
-                Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
-            {
-                Console.WriteLine("progress 1 Already built");
-                return 0;
-            }
-        }
 
         Directory.CreateDirectory(target);
         string script = Path.Combine(toolRoot, "switchrecomp.py");
@@ -217,7 +262,6 @@ internal static class AobRecompLauncher
         AppendArg(args, script);
         AppendArg(args, source);
         AppendArg(args, "--out"); AppendArg(args, "Aob-Audio-Update");
-        AppendArg(args, "--title"); AppendArg(args, "Art of Balance");
         AppendArg(args, "--outdir"); AppendArg(args, target);
         AppendArg(args, "--cc"); AppendArg(args, compiler);
         AppendArg(args, "--target"); AppendArg(args, "win64");
@@ -260,38 +304,51 @@ internal static class AobRecompLauncher
         return 0;
     }
 
-    private static bool RunNupPreparation(string python, string toolRoot, string input, string output, string data)
+    private static int CompileNupGame(string nupPath, string data)
     {
-        string script = Path.Combine(toolRoot, "tool", "nup", "prepare_nup.py");
-        if (!File.Exists(script))
+        string target = Path.Combine(data, ManagedCopyName);
+        string marker = Path.Combine(data, StateFile);
+        string fingerprint = Version + "\nNUP\n" + HashFile(nupPath);
+        if (Directory.Exists(target) && File.Exists(marker) && File.ReadAllText(marker) == fingerprint &&
+            File.Exists(Path.Combine(target, CodeFile)) &&
+            Directory.Exists(Path.Combine(target, DataFolder, "romfs")))
         {
-            Console.Error.WriteLine("wrong-input game The NUP import helper is missing from this RecompLauncher package.");
-            return false;
-        }
-        if (Directory.Exists(output) &&
-            (File.GetAttributes(output) & FileAttributes.ReparsePoint) != 0)
-        {
-            Console.Error.WriteLine("wrong-input game The NUP staging folder is a link or junction; choose another RecompLauncher data folder.");
-            return false;
+            Console.WriteLine("progress 1 Already built from this NUP");
+            return 0;
         }
 
-        Console.WriteLine("progress 0.1 Verifying and extracting your NUP");
+        int toolFailure;
+        string toolRoot;
+        if (!EnsureToolchain(data, out toolRoot, out toolFailure)) return toolFailure;
+
+        string python = Path.Combine(toolRoot, "python", "python.exe");
+        string importer = Path.Combine(toolRoot, "nup_import.py");
+        if (!File.Exists(importer))
+        {
+            Console.Error.WriteLine("wrong-input game This RecompLauncher package has no NUP importer. Download the latest package.");
+            return 2;
+        }
+
+        string stage = Path.Combine(data, "nup-import");
+        if (Directory.Exists(stage)) DeleteOwnedDirectory(data, stage);
+        Directory.CreateDirectory(stage);
+        Console.WriteLine("progress 0.06 Validating and unpacking your unencrypted NUP");
         var args = new StringBuilder();
-        AppendArg(args, script);
-        AppendArg(args, input);
-        AppendArg(args, output);
+        AppendArg(args, "-I");
+        AppendArg(args, importer);
+        AppendArg(args, nupPath);
+        AppendArg(args, stage);
         var start = new ProcessStartInfo(python, args.ToString());
         start.WorkingDirectory = toolRoot;
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
         start.RedirectStandardOutput = true;
         start.RedirectStandardError = true;
-        start.EnvironmentVariables["PYTHONPATH"] = Path.Combine(toolRoot, "tool", "pylib");
         using (Process child = Process.Start(start))
-        using (var log = new StreamWriter(Path.Combine(data, "nup-prepare.log"), false, new UTF8Encoding(false)))
+        using (var log = new StreamWriter(Path.Combine(data, "recompile.log"), false, new UTF8Encoding(false)))
         {
             object logLock = new object();
-            child.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e) { if (e.Data != null) { lock (logLock) { log.WriteLine(e.Data); log.Flush(); } Console.WriteLine("progress 0.4 " + e.Data); } };
+            child.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e) { if (e.Data != null) { lock (logLock) { log.WriteLine(e.Data); log.Flush(); } Console.WriteLine("progress 0.08 " + e.Data); } };
             child.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e) { if (e.Data != null) { lock (logLock) { log.WriteLine(e.Data); log.Flush(); } Console.Error.WriteLine(e.Data); } };
             child.BeginOutputReadLine();
             child.BeginErrorReadLine();
@@ -299,10 +356,58 @@ internal static class AobRecompLauncher
             child.WaitForExit();
             if (child.ExitCode != 0)
             {
-                Console.Error.WriteLine("wrong-input game NUP validation or extraction failed. See nup-prepare.log in the RecompLauncher data folder.");
-                return false;
+                Console.Error.WriteLine("wrong-input game NUP validation or extraction failed. See recompile.log for details.");
+                return child.ExitCode;
             }
         }
+
+        if (!File.Exists(Path.Combine(stage, "exefs", "main")) || !Directory.Exists(Path.Combine(stage, "romfs")))
+        {
+            Console.Error.WriteLine("wrong-input game This NUP does not contain both exefs/main and romfs.");
+            return 2;
+        }
+        int result = CompileExtractedGame(stage, data, fingerprint);
+        if (result == 0) DeleteOwnedDirectory(data, stage);
+        return result;
+    }
+
+    private static bool EnsureToolchain(string data, out string toolRoot, out int failureCode)
+    {
+        failureCode = 1;
+        string installRoot = AppDomain.CurrentDomain.BaseDirectory;
+        string bundledTools = Path.Combine(installRoot, "SwitchRecomp");
+        toolRoot = Path.Combine(data, "switchrecomp-tools");
+        if (!Directory.Exists(bundledTools) || !File.Exists(Path.Combine(bundledTools, "switchrecomp.py")))
+        {
+            Console.Error.WriteLine("wrong-input game The RecompLauncher package is missing its SwitchRecomp tools. Install the latest package.");
+            failureCode = 2;
+            return false;
+        }
+
+        Console.WriteLine("progress 0.05 Preparing the local recompilation tools");
+        if (!Directory.Exists(Path.Combine(toolRoot, "python")) || !File.Exists(Path.Combine(toolRoot, "gcc", "Library", "bin", "x86_64-w64-mingw32-gcc.exe")))
+        {
+            if (!ConfirmToolchainDownload())
+            {
+                Console.Error.WriteLine("wrong-input game Setup cancelled. Recompilation tools were not downloaded.");
+                failureCode = 2;
+                return false;
+            }
+            CopyTree(bundledTools, toolRoot, true);
+            if (!RunInstaller(Path.Combine(toolRoot, "Install.bat"), toolRoot)) return false;
+        }
+
+        string python = Path.Combine(toolRoot, "python", "python.exe");
+        string compiler = Path.Combine(toolRoot, "gcc", "Library", "bin", "x86_64-w64-mingw32-gcc.exe");
+        if (!File.Exists(python) || !File.Exists(compiler))
+        {
+            Console.Error.WriteLine("wrong-input game The local Python/GCC setup is incomplete. Run setup again and keep the network connection available.");
+            return false;
+        }
+
+        // Repair the tool files left by earlier packages without touching downloaded Python/GCC.
+        CopyTree(bundledTools, toolRoot, false, true);
+        failureCode = 0;
         return true;
     }
 
@@ -397,23 +502,47 @@ internal static class AobRecompLauncher
         }
     }
 
+    private static string HashFile(string path)
+    {
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+        using (var stream = File.OpenRead(path))
+            return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+    }
+
+    private static void DeleteOwnedDirectory(string parent, string target)
+    {
+        string fullParent = Path.GetFullPath(parent).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        string fullTarget = Path.GetFullPath(target).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (!String.Equals(Path.GetDirectoryName(fullTarget).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), fullParent, StringComparison.OrdinalIgnoreCase) ||
+            !String.Equals(Path.GetFileName(fullTarget), "nup-import", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Refusing to remove a folder outside the NUP staging area.");
+        if (Directory.Exists(fullTarget)) Directory.Delete(fullTarget, true);
+    }
+
     private static int Play(string data, string extraArgs)
     {
         string basePath = AppDomain.CurrentDomain.BaseDirectory;
         string target = Path.Combine(data, ManagedCopyName);
-        string codePath = Path.Combine(target, CodeFile);
-        string gameDataPath = Path.Combine(target, DataFolder);
-        string runtime = Path.Combine(basePath, RuntimeFile);
+        string runtimeSource = Path.Combine(basePath, RuntimeFile);
+        string runtime = Path.Combine(target, RuntimeFile);
         string reason;
-        if (!File.Exists(runtime)) throw new FileNotFoundException("The SwitchRecomp runtime is missing from this release folder.", runtime);
+        if (!File.Exists(runtimeSource)) throw new FileNotFoundException("The SwitchRecomp runtime is missing from this release folder.", runtimeSource);
         if (!IsPreparedFolder(target, out reason)) throw new InvalidDataException("Game files are not set up: " + reason);
 
+        // The game-code DLL and its _data folder belong together. Run the runtime
+        // beside that managed pair so it can resolve both by basename. Use the
+        // runtime is rebuilt from the repository's pinned SwitchRECOMP source and
+        // copied beside its matching game-code/data pair for deterministic lookup.
+        Directory.CreateDirectory(target);
+        File.Copy(runtimeSource, runtime, true);
+        string iniSource = Path.Combine(basePath, Path.ChangeExtension(RuntimeFile, ".ini"));
+        if (File.Exists(iniSource))
+            File.Copy(iniSource, Path.Combine(target, Path.ChangeExtension(RuntimeFile, ".ini")), true);
+
         var args = new StringBuilder();
-        AppendArg(args, "--game_code_path=" + codePath);
-        AppendArg(args, "--game_data_path=" + gameDataPath);
         if (!String.IsNullOrEmpty(extraArgs)) args.Append(" ").Append(extraArgs);
         var start = new ProcessStartInfo(runtime, args.ToString());
-        start.WorkingDirectory = basePath;
+        start.WorkingDirectory = target;
         start.UseShellExecute = false;
         start.EnvironmentVariables["RECOMPLAUNCHER_DATA"] = data;
         using (Process child = Process.Start(start))
@@ -540,4 +669,3 @@ internal static class AobRecompLauncher
         target.Append('\\', backslashes * 2).Append('"');
     }
 }
-

@@ -1,17 +1,26 @@
 # Never commit copyrighted game dumps, extracted game content, or save data.
-*.o
-*.obj
-*.pyc
-__pycache__/
 *.nsp
 *.xci
+*.nup
 *.nro
 *.nca
 *.sav
-*_code.dll
+__pycache__/
+*.py[cod]
+Aob-Audio-Update_code.dll
+/Aob-Audio-Update.exe
+/AobRecompLauncher.exe
+/Art-of-Balance-PC-Port-v*-Setup.exe
+/Art-of-Balance-PC-Port-v*-Windows-x64.zip
+/Art-of-Balance-PC-Port-v*-Source.zip
+/Build-Provenance.json
+/artifacts/
 /Aob-Audio-Update_data/
 **/romfs/
 *With-Game-Files.exe
 AobRecompLauncher.exe
-/artifacts/
-
+# SwitchRecomp writes these game-specific translation objects while compiling a user's own dump.
+vendor/SwitchRecomp/t*.o
+vendor/SwitchRecomp/t*.obj
+vendor/SwitchRecomp/t*.c
+vendor/SwitchRecomp/bin/runtime_win64_win32.exe

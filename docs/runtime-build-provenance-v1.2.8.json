@@ -1,0 +1,11 @@
+{
+  "product": "Art of Balance Switch PC Port by edremix",
+  "sourceBase": "SwitchRECOMP-Dev/SwitchRECOMP v190, commit 713c8618689afb26b904673a0f2f9901eb6baf7b plus patches/switchrecomp-v190-aob.patch",
+  "command": "python switchrecomp.py --build-runtime --target win64 --backend win32 --cc <compiler-path>",
+  "pythonVersion": "Python 3.14.11",
+  "compiler": "x86_64-w64-mingw32-gcc.exe",
+  "compilerVersion": "clang version 23.1.7 (https://github.com/llvm/llvm-project.git 6532c21545b74e8dbc62183785d397da73e2442e)",
+  "compilerSha256": "52d71f40514a420c7f3aca15cd8ab9e3f61a31e7b942e82fcf0378fa1d3dea58",
+  "outputSha256": "10d3fbd8a6a08dcf6938e38abec4969b0da81f2e013683a543af6a05155997b5",
+  "recompLauncherSecurityReview": "OPEN - pending RecompLauncher team review"
+}

@@ -1,28 +1,28 @@
-# Art of Balance — RecompLauncher setup (GitHub release 1.2.8)
+# Art of Balance — RecompLauncher setup
 
-The [v1.2.8 release](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/tag/v1.2.8) restores unencrypted NUP selection. GitHub publication does not establish approval of this version in the launcher catalog.
-
-This portable Windows x64 package contains the SwitchRecomp runtime binary, the complete runtime source headers used during recompilation, the recompilation tools, and the RecompLauncher profile. Cached compiler object files are excluded because they can contain game-specific recompiled code. The package does not contain game code, game assets, keys, or save data.
+This portable Windows x64 package contains the tested SwitchRecomp game runtime, runtime source headers used during recompilation, the recompilation tools, and the RecompLauncher profile. Generated game translations, object files, game code, game assets, keys, and save data are not included.
 
 ## Easy Setup
 
-Choose your own unencrypted `.nup` file, or one folder in RecompLauncher:
+On the game's page, choose **Set Up**. RecompLauncher then shows the game-folder input and its **Choose** button. The button opens the normal Windows folder picker; this is RecompLauncher's built-in setup UI, not the separate brown-and-gold Setup installer. The input label tells you what to select:
 
-- **Extracted source:** the parent folder containing both `exefs\main` and `romfs\`. The RomFS must already include the update. If RecompLauncher starts in one of those child folders, select that child directly; the importer also checks its parent for the sibling folder. RecompLauncher accepts one folder per input, so do not try to add `exefs` and `romfs` as two separate selections.
-- **NUP package:** provide a package containing the Art of Balance base game and update. The importer checks its title ID, package structure and every file hash, extracts the newest matching update over the base game, then recompiles locally. Add-on content is not imported.
+- **NUP package:** choose your unencrypted `.nup` containing the base game and update. The launcher validates and unpacks it locally, then overlays its update packages before recompiling. It does not need console keys for NUP files.
+- **Extracted source:** choose ONE folder: the parent containing both `exefs\main` and `romfs\`, or either `exefs` or `romfs` child folder if they are siblings. The RomFS must already include the update. Do not select the runtime `.exe` or try to select the two folders separately.
 - **Prepared output:** one `*_code.dll` produced by SwitchRecomp and its matching `*_data\romfs` folder.
 
 For extracted source, the same RecompLauncher program compiles the code locally, then stores the generated code and game data in RecompLauncher's managed data folder. The first compilation asks before downloading portable Python and GCC; SwitchRecomp verifies the downloaded package checksums. These tools stay in this game's managed data folder and are not installed system-wide. Existing prepared output is copied into that folder. Game saves stay there too. Each launch synchronizes the bundled SwitchRecomp sources into the managed tool folder, so updating the RecompLauncher package also repairs incomplete tool files from earlier releases.
 
 ## The game dump players need
 
-Use a personal Nintendo Switch dump of *Art of Balance* that includes the base game and its update. The easiest route is an unencrypted `.nup` package containing both; the importer validates its Art of Balance title ID and applies the newest matching update. The extracted-folder route expects a parent folder with `exefs\main` and an already updated `romfs\` directory.
+Use a personal Nintendo Switch dump of *Art of Balance* that includes the base game and its update. The extracted-folder route expects a parent folder with `exefs\main` and an already updated `romfs\` directory. Apply the update before compiling. The `.nup` route expects an unencrypted NUP package with one base package and its update packages.
 
-This release compiles NUP and extracted `exefs/` + `romfs/` input, or imports existing SwitchRecomp output. Encrypted `.nsp` and `.xci` ingestion is not implemented; decrypt and extract them with your own keys first, then provide the combined extracted folder. The generated code DLL is made locally from the selected copy and is not included in our release.
+This release compiles an extracted `exefs/` + updated `romfs/` folder, unpacks an unencrypted `.nup`, and imports existing SwitchRecomp output. Encrypted `.nsp` and `.xci` files are not decrypted or accepted. The generated code DLL is made locally from the selected copy and is not included in our release.
+
+When you press **Play**, the launcher starts the same `AobRecompLauncher.exe` included in the portable ZIP. It stages the tested game runtime and the current INI beside the managed SwitchRecomp output in RecompLauncher's data folder. This keeps the runtime, code DLL, and data folder together and fixes the black screen seen with the prior startup arrangement.
 
 ## Launch outside RecompLauncher
 
-Start `AobRecompLauncher.exe`; it asks for the prepared output folder once and stores its working copy in your local application data. To configure settings, edit `Aob-Audio-Update.ini` next to `Aob-Audio-Update.exe`.
+Start `AobRecompLauncher.exe` outside RecompLauncher to open the branded setup window. It offers separate buttons for an extracted folder and a `.nup` file, then prepares the game when you press **Prepare and Play**. The first compilation asks before downloading the local compiler tools. To configure settings, edit `Aob-Audio-Update.ini` next to `Aob-Audio-Update.exe`.
 
 ## Compatibility
 
@@ -31,4 +31,3 @@ The bundled runtime is a Windows x64 build. Linux/Proton and other operating sys
 ## Separate Setup installer
 
 The brown-and-gold Setup installer is a separate [download on the GitHub Releases page](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/latest); it does not appear inside RecompLauncher's game library. In RecompLauncher, install the portable ZIP package instead.
-

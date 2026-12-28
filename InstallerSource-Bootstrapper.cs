@@ -15,6 +15,7 @@ internal static class Bootstrapper
     private static readonly Color Field = Color.FromArgb(31, 18, 10);
     private static TextBox exefsFolder;
     private static TextBox romfsFolder;
+    private static TextBox nupFile;
     private static TextBox installFolder;
     private static Label status;
     private static Button start;
@@ -47,32 +48,35 @@ internal static class Bootstrapper
         try { mark.Image = Icon.ExtractAssociatedIcon(Application.ExecutablePath).ToBitmap(); } catch { }
         header.Controls.Add(mark);
         header.Controls.Add(new Label { Left = 72, Top = 13, Width = 440, Height = 28, Text = "ART OF BALANCE  ·  PC PORT", Font = new Font("Segoe UI", 15, FontStyle.Bold), ForeColor = Gold });
-        header.Controls.Add(new Label { Left = 73, Top = 43, Width = 360, Height = 20, Text = "Setup  ·  version 1.2.2", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(210, 183, 151) });
+        header.Controls.Add(new Label { Left = 73, Top = 43, Width = 360, Height = 20, Text = "Setup  ·  version 1.2.8", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(210, 183, 151) });
         header.Controls.Add(new Label { Left = 568, Top = 24, Width = 125, Height = 24, Text = "WINDOWS  x64", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = Color.FromArgb(210, 183, 151), TextAlign = ContentAlignment.MiddleRight });
         var stripe = new Panel { Left = 0, Top = 74, Width = 724, Height = 4, BackColor = Color.FromArgb(189, 47, 29) };
         form.Controls.Add(stripe);
 
-        form.Controls.Add(new Label { Left = 16, Top = 94, Width = 688, Height = 38, Text = "Build Art of Balance from your own extracted Switch game files. The update must already be merged into RomFS.", Font = new Font("Segoe UI", 10), ForeColor = Color.White });
+        form.Controls.Add(new Label { Left = 16, Top = 94, Width = 688, Height = 38, Text = "Choose your extracted ExeFS/RomFS folders or one unencrypted .nup with the base game and update.", Font = new Font("Segoe UI", 10), ForeColor = Color.White });
 
         var warning = new Panel { Left = 15, Top = 136, Width = 694, Height = 43, BackColor = Brown, BorderStyle = BorderStyle.FixedSingle };
         form.Controls.Add(warning);
         warning.Paint += delegate(object sender, PaintEventArgs e) { using (var p = new Pen(Gold, 2)) e.Graphics.DrawRectangle(p, 0, 0, warning.Width - 1, warning.Height - 1); };
-        warning.Controls.Add(new Label { Left = 9, Top = 9, Width = 670, Height = 25, Text = "The selected folder contains game data. Use it only for your own copy; do not share or upload it.", Font = new Font("Segoe UI", 9), ForeColor = Color.White, TextAlign = ContentAlignment.MiddleLeft });
+        warning.Controls.Add(new Label { Left = 9, Top = 9, Width = 670, Height = 25, Text = "Provide either both extracted folders or one unencrypted NUP. Encrypted NSP/XCI files are not supported.", Font = new Font("Segoe UI", 9), ForeColor = Color.White, TextAlign = ContentAlignment.MiddleLeft });
 
         form.Controls.Add(new Label { Left = 17, Top = 195, Width = 300, Height = 24, Text = "ExeFS folder", Font = new Font("Segoe UI", 9) });
         exefsFolder = MakeField(form, 333, 190, 283);
-        AddBrowse(form, 624, 188, delegate { BrowseFolder(form, "Choose the ExeFS folder containing the game executable.", exefsFolder); });
+        AddBrowse(form, 624, 188, delegate { BrowseFolder(form, "Choose the ExeFS folder containing the game executable.", exefsFolder); nupFile.Clear(); });
         form.Controls.Add(new Label { Left = 17, Top = 229, Width = 300, Height = 24, Text = "RomFS folder (base + update merged)", Font = new Font("Segoe UI", 9) });
         romfsFolder = MakeField(form, 333, 224, 283);
-        AddBrowse(form, 624, 222, delegate { BrowseFolder(form, "Choose the updated RomFS folder.", romfsFolder); });
-        form.Controls.Add(new Label { Left = 17, Top = 277, Width = 300, Height = 24, Text = "Install folder", Font = new Font("Segoe UI", 9) });
-        installFolder = MakeField(form, 333, 272, 283);
+        AddBrowse(form, 624, 222, delegate { BrowseFolder(form, "Choose the updated RomFS folder.", romfsFolder); nupFile.Clear(); });
+        form.Controls.Add(new Label { Left = 17, Top = 263, Width = 300, Height = 24, Text = "Or unencrypted NUP package", Font = new Font("Segoe UI", 9) });
+        nupFile = MakeField(form, 333, 258, 283);
+        AddBrowse(form, 624, 256, delegate { BrowseNup(form); });
+        form.Controls.Add(new Label { Left = 17, Top = 309, Width = 300, Height = 24, Text = "Install folder", Font = new Font("Segoe UI", 9) });
+        installFolder = MakeField(form, 333, 304, 283);
         installFolder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", AppName);
-        AddBrowse(form, 624, 270, delegate { BrowseInstallFolder(form); });
+        AddBrowse(form, 624, 302, delegate { BrowseInstallFolder(form); });
 
-        form.Controls.Add(new Label { Left = 17, Top = 316, Width = 680, Height = 38, Text = "The setup compiles locally. Python/GCC downloads are confirmed before setup and verified by SHA-256.", Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(208, 187, 165) });
+        form.Controls.Add(new Label { Left = 17, Top = 347, Width = 680, Height = 35, Text = "The setup validates NUP data and compiles locally. Python/GCC downloads are confirmed and verified by SHA-256.", Font = new Font("Segoe UI", 8), ForeColor = Color.FromArgb(208, 187, 165) });
 
-        status = new Label { Left = 17, Top = 385, Width = 470, Height = 25, Text = "Ready to build and install.", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(208, 187, 165) };
+        status = new Label { Left = 17, Top = 395, Width = 470, Height = 25, Text = "Ready to build and install.", Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(208, 187, 165) };
         form.Controls.Add(status);
         cancelButton = MakeButton("Cancel", 514, 435, 88, 34, false);
         cancelButton.Click += delegate { form.Close(); };
@@ -127,37 +131,74 @@ internal static class Bootstrapper
         }
     }
 
+    private static void BrowseNup(Form form)
+    {
+        using (var picker = new OpenFileDialog())
+        {
+            picker.Title = "Choose your unencrypted Art of Balance NUP package";
+            picker.Filter = "NUP game package (*.nup)|*.nup|All files (*.*)|*.*";
+            picker.CheckFileExists = true;
+            picker.Multiselect = false;
+            if (picker.ShowDialog(form) == DialogResult.OK)
+            {
+                nupFile.Text = picker.FileName;
+                exefsFolder.Clear();
+                romfsFolder.Clear();
+            }
+        }
+    }
+
     private static void BeginInstall(Form form)
     {
-        if (String.IsNullOrWhiteSpace(exefsFolder.Text) || String.IsNullOrWhiteSpace(romfsFolder.Text) || String.IsNullOrWhiteSpace(installFolder.Text))
+        bool useNup = !String.IsNullOrWhiteSpace(nupFile.Text);
+        bool useFolders = !String.IsNullOrWhiteSpace(exefsFolder.Text) && !String.IsNullOrWhiteSpace(romfsFolder.Text);
+        if (String.IsNullOrWhiteSpace(installFolder.Text) || useNup == useFolders)
         {
-            MessageBox.Show(form, "Choose the ExeFS folder, the updated RomFS folder, and an installation folder.", "Setup information missing", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(form, "Choose either both the ExeFS and updated RomFS folders, or one NUP package, plus an installation folder.", "Setup information missing", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        string exefs, romfs, destination;
+        string exefs = null, romfs = null, nup = null, destination;
         try
         {
-            exefs = Path.GetFullPath(exefsFolder.Text.Trim());
-            romfs = Path.GetFullPath(romfsFolder.Text.Trim());
             destination = Path.GetFullPath(installFolder.Text.Trim());
+            if (useNup) nup = Path.GetFullPath(nupFile.Text.Trim());
+            else
+            {
+                exefs = Path.GetFullPath(exefsFolder.Text.Trim());
+                romfs = Path.GetFullPath(romfsFolder.Text.Trim());
+            }
         }
         catch (Exception ex)
         {
             MessageBox.Show(form, "One of the selected paths is not valid. " + ex.Message, "Invalid folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        string resolvedExeFs = Directory.Exists(Path.Combine(exefs, "exefs")) ? Path.Combine(exefs, "exefs") : exefs;
-        string resolvedRomFs = Directory.Exists(Path.Combine(romfs, "romfs")) ? Path.Combine(romfs, "romfs") : romfs;
-        string inputError;
-        if (!ValidateInputFolders(resolvedExeFs, resolvedRomFs, out inputError))
+        string resolvedExeFs = null, resolvedRomFs = null;
+        if (useNup)
         {
-            MessageBox.Show(form, inputError, "Game files not found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
+            if (!File.Exists(nup) || !String.Equals(Path.GetExtension(nup), ".nup", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(form, "Choose an existing .nup package. It must be unencrypted and contain the base game and update.", "NUP file not found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            try { RejectReparsePoint(nup); }
+            catch (Exception ex) { MessageBox.Show(form, ex.Message, "Invalid NUP file", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
         }
-        if (String.Equals(exefs, destination, StringComparison.OrdinalIgnoreCase) ||
+        else
+        {
+            resolvedExeFs = Directory.Exists(Path.Combine(exefs, "exefs")) ? Path.Combine(exefs, "exefs") : exefs;
+            resolvedRomFs = Directory.Exists(Path.Combine(romfs, "romfs")) ? Path.Combine(romfs, "romfs") : romfs;
+            string inputError;
+            if (!ValidateInputFolders(resolvedExeFs, resolvedRomFs, out inputError))
+            {
+                MessageBox.Show(form, inputError, "Game files not found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+        }
+        if (!useNup && (String.Equals(exefs, destination, StringComparison.OrdinalIgnoreCase) ||
             destination.StartsWith(exefs.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
             String.Equals(romfs, destination, StringComparison.OrdinalIgnoreCase) ||
-            destination.StartsWith(romfs.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            destination.StartsWith(romfs.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
         {
             MessageBox.Show(form, "Choose an installation folder outside the selected game folders.", "Choose another folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
@@ -165,23 +206,26 @@ internal static class Bootstrapper
         start.Enabled = false;
         cancelButton.Enabled = false;
         form.ControlBox = false;
-        status.Text = "Copying your selected game folders…";
+        status.Text = useNup ? "Checking your NUP package…" : "Copying your selected game folders…";
         Application.DoEvents();
+        string work = null;
         try
         {
             EnsureNoReparsePoints(destination);
-            if (File.Exists(Path.Combine(destination, "AobRecompLauncher.exe")) ||
-                Directory.Exists(Path.Combine(destination, "SwitchRecomp")) ||
-                Directory.Exists(Path.Combine(destination, ".aob-setup-work")))
-                throw new IOException("The selected folder contains a setup workspace from an earlier build. Choose an empty install folder or remove that incomplete setup workspace first.");
+            if (Directory.Exists(Path.Combine(destination, ".aob-setup-work")))
+                throw new IOException("A setup workspace from an earlier attempt is still present. Close any running setup process and remove the .aob-setup-work folder, then try again.");
             InstallPayload(destination);
-            string work = Path.Combine(destination, ".aob-setup-work");
+            work = Path.Combine(destination, ".aob-setup-work");
             if (Directory.Exists(work)) throw new IOException("A previous setup workspace already exists. Move it out of the installation folder and try again.");
             string source = Path.Combine(work, "source");
             Directory.CreateDirectory(source);
-            CopyDirectory(resolvedExeFs, Path.Combine(source, "exefs"));
-            CopyDirectory(resolvedRomFs, Path.Combine(source, "romfs"));
-            RunLocalRecompiler(form, destination, source, work);
+            if (useNup) RunLocalRecompiler(form, destination, nup, work, true);
+            else
+            {
+                CopyDirectory(resolvedExeFs, Path.Combine(source, "exefs"));
+                CopyDirectory(resolvedRomFs, Path.Combine(source, "romfs"));
+                RunLocalRecompiler(form, destination, source, work, false);
+            }
             string output = Path.Combine(work, "game-files");
             string compiledCode = Path.Combine(output, "Aob-Audio-Update_code.dll");
             string compiledData = Path.Combine(output, "Aob-Audio-Update_data");
@@ -201,7 +245,15 @@ internal static class Bootstrapper
         catch (Exception ex)
         {
             status.Text = "Installation failed.";
-            MessageBox.Show(form, ex.Message, "Installation failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            string detail = ex.Message;
+            if (!String.IsNullOrEmpty(work) && Directory.Exists(work))
+            {
+                string log = Path.Combine(work, "recompile.log");
+                string savedLog = Path.Combine(installFolder.Text.Trim(), "Aob-Setup-failure.log");
+                try { if (File.Exists(log)) { File.Copy(log, savedLog, true); detail += "\r\n\r\nBuild log saved to " + savedLog; } } catch { }
+                try { SafeDeleteTree(work); } catch { }
+            }
+            MessageBox.Show(form, detail, "Installation failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -238,14 +290,14 @@ internal static class Bootstrapper
         return true;
     }
 
-    private static void RunLocalRecompiler(Form form, string installRoot, string source, string data)
+    private static void RunLocalRecompiler(Form form, string installRoot, string source, string data, bool isNup)
     {
         string compiler = Path.Combine(installRoot, "AobRecompLauncher.exe");
         if (!File.Exists(compiler) || !File.Exists(Path.Combine(installRoot, "SwitchRecomp", "switchrecomp.py")))
             throw new FileNotFoundException("The installer is missing the local recompilation tools.");
         status.Text = "Compiling the game locally. This may take several minutes…";
         Application.DoEvents();
-        string args = "--prepare --game=" + QuoteArg(source) + " --romfs=" + QuoteArg(Path.Combine(source, "romfs")) + " --data=" + QuoteArg(data);
+        string args = "--prepare --game=" + QuoteArg(source) + (isNup ? "" : " --romfs=" + QuoteArg(Path.Combine(source, "romfs"))) + " --data=" + QuoteArg(data);
         var startInfo = new System.Diagnostics.ProcessStartInfo(compiler, args);
         startInfo.WorkingDirectory = installRoot;
         startInfo.UseShellExecute = false;
@@ -358,4 +410,3 @@ internal static class Bootstrapper
         catch { }
     }
 }
-

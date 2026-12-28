@@ -1,33 +1,25 @@
 # Changelog
 
-## Release 1.2.8 — NUP setup restored
+## NUP setup restored (v1.2.8)
 
-- Restores an unencrypted NUP file selector in themed setup, standalone launcher and RecompLauncher, or use extracted ExeFS and updated RomFS folders.
-- Base game and update are validated and merged locally before recompilation. Encrypted NSP/XCI inputs are not supported.
-- Published separate Windows installer, portable ZIP, source ZIP and SHA-256 checksums. No game content/keys are included; unsigned executable warnings do not establish a safety verdict.
+- Restore a clear `.nup` file selection in the standalone launcher, setup installer, and RecompLauncher input profile.
+- Validate NUP v1 table bounds, table hash, file extents, compression, and per-file SHA-256 before extraction; extract only safe ExeFS/RomFS paths into a temporary local folder.
+- Merge packaged update trees over the base game before compiling. The selected NUP remains on the player's disk and is never bundled.
+- Continue to reject encrypted `.nsp` and `.xci` files; the port does not decrypt them or use console keys.
+- Package the NUP helper and update all v1.2.8 installer, portable, source, and checksum assets.
 
-## Release 1.2.7 — extracted-folder setup
+## RecompLauncher black-screen fix (v1.2.7)
+- Use the known-good v190 game runtime confirmed to render with the current game-code and data output. The bridge now stages that runtime beside the prepared game files, where SwitchRecomp resolves its matching code and data paths.
+- Copy the user's current INI beside the staged runtime so display, graphics, audio, and controller settings are retained.
+- Package only the reusable SwitchRecomp sources and tools. Exclude generated per-game translation `.c`/`.o` files and the unverified runtime build; refuse ROM containers, extracted game folders, and recompiled game-code DLLs.
+- Clarify that the RecompLauncher profile accepts folders only. Direct `.nup`, `.nsp`, and `.xci` parsing/decryption is not included.
+- Add matching v1.2.7 setup, portable, and source package names with SHA-256 files.
 
-- The setup accepted extracted game folders only; NUP selection was restored in 1.2.8.
-
-## Release 1.2.6 — NUP setup and title correction
-- Accept the unencrypted `.nup` format in RecompLauncher's Easy Setup and extract it locally after structural and deep file-hash verification.
-- Merge the base game with the highest-version matching update before recompilation; reject malformed packages and unsafe archive paths.
-- Accept a single combined `exefs/main` + `romfs` folder as the extracted-input route and clarify that separate folder selections and encrypted NSP/XCI inputs are not supported.
-- Keep `Aob-Audio-Update` as the output filename while writing the user-facing module and game-window title as `Art of Balance`.
-- Include the pinned MIT-licensed NUP reader/verifier source and its license in the release packages.
-- VirusTotal currently reports 11/73 detections for the v1.2.5 portable ZIP. This release does not attempt to conceal or evade antivirus detection; users should review the listed engines and report suspected false positives to those vendors.
-
-## Release 1.2.5 — path-aware runtime hotfix
-- Replace the legacy runtime inherited from the v1.0 installer with the vendored SwitchRecomp v190 Windows runtime used for local compilation. The previous binary ignored the game-code and data paths supplied by the RecompLauncher bridge and looked for `Aob-Audio-Update_code.dll` beside itself.
-- Apply the same corrected runtime to the RecompLauncher ZIP and the separate Setup installer; verify its SHA-256 during packaging.
-- The v1.2.4 preparation had completed successfully; this release fixes the subsequent game start.
-
-## Release 1.2.4 — clean RecompLauncher package
-- Remove 58 stale `t*.o` object files from the RecompLauncher and source archives. Symbol inspection showed that these objects contain translated game functions (`F_800...`), so they were game-specific recompiled code and should never have shipped in a ROM-free package.
-- Keep only SwitchRecomp runtime/tool sources and the generic runtime binary; the user's own selected dump is compiled locally.
-- Add a filtered source archive builder and refresh both package builders to version 1.2.4.
-- This packaging correction is expected to address VirusTotal and RecompLauncher catalog flags, but scanner results require a fresh scan and are not guaranteed in advance.
+## RecompLauncher startup fix (v1.2.3)
+- Fixed runtime startup for RecompLauncher-managed builds: the runtime now honors the code DLL and game-data paths passed by the bridge instead of looking beside its own executable.
+- Made the RecompLauncher game-folder prompt explicit about the one folder to choose, the expected `exefs\\main` and updated `romfs`, and unsupported raw package files.
+- Added a branded standalone setup/launch window with explicit folder instructions and a Prepare and Play button.
+- Updated both Windows packages to include the rebuilt runtime, the launcher window and the refreshed setup prompt.
 
 ## Recompilation fix (v1.2.2)
 - Bundle the complete SwitchRecomp v190 `runtime/` source tree, including `cpu.h` and `cpu_helpers.c`, which the local GCC build requires. The prior RecompLauncher archive omitted this directory and failed after code translation.
@@ -75,4 +67,3 @@
 - Lossless Scaling frame generation can be slower or unstable on some systems; it is disabled by default.
 - DLSS and FSR are not integrated.
 - The BYO installer needs an already prepared SwitchRecomp game-files folder. Raw `.NSP`/`.XCI` decryption is not provided.
-
