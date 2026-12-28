@@ -35,7 +35,7 @@ The controlled tests show that both the current source build and the unmodified 
 
 The source-built runtime was launched again from a fresh temporary folder with copies of the local game-code DLL and prepared data. After 14 seconds it was still running but had produced no image. Its log reported `frames=0`, `submits=1`, and `draws=0`; at 6.71 seconds both the GPU worker and GL worker were idle. The log had reached the first 3D report-semaphore release before the stall. This is a repeatable startup stall, not a slow first shader compile or an input-format rejection. The temporary test folder is local only; no game data or log containing game content was added to Git.
 
-This observation narrows the symptom to the guest startup/GPU synchronization path, but it does not yet identify a safe source correction. Do not add a timeout or alter semaphore semantics as a speculative fix: that could conceal a synchronization bug and create hangs or incorrect rendering later in the game.
+Follow-up local debugger sampling showed the guest main thread entering a terminal game-side error/abort loop during this startup stall. The exact failing condition and message have not been identified. The earlier semaphore release happens before the stall, but that timing alone does not establish a GPU-synchronization defect. No safe source correction is known yet. Do not add a timeout or alter semaphore semantics speculatively: that could conceal a synchronization bug and create hangs or incorrect rendering later in the game.
 
 ## Historical project note
 
