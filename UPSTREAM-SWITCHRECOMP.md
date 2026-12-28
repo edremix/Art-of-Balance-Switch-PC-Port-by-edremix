@@ -28,3 +28,10 @@ The `Aob-Audio-Update.exe` inside the v1.2.8 source and portable archives is 1,4
 ## Security review boundary
 
 The separate RecompLauncher security review for the v1.2.8 package is **OPEN** until the RecompLauncher team clears it. Source/build provenance and local import validation do not count as that review or as a release approval.
+
+
+## Source subset and notices
+
+The checked-in vendor tree is a source subset, not a complete copy of the upstream repository. The upstream notice also points to license material under `tool/audio_decode` and `tool/deps`; those directories are not included in this subset and are not inputs to the documented runtime build. License and notice files for dependencies that are included in the vendored runtime subset remain in the repository. If a future source or binary package adds any of the omitted upstream components, its corresponding license and notice materials must be included as well.
+
+The project gives the required visible attribution as **“SwitchRecomp by MZ Labs”** in the project documentation. Keep the upstream startup notice/logo requirements in `vendor/SwitchRecomp/NOTICE.txt` intact for any redistributed runtime.
