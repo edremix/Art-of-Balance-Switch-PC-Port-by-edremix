@@ -4,7 +4,7 @@
 
 **Latest release v1.2.8 · Windows x64 · HD/PC version · no game ROM included**
 
-A community-made Windows PC port based on a native SwitchRecomp build of *Art of Balance*. This release adds a configurable PC presentation while keeping the original puzzle rules and game timing.
+A community-made Windows PC port by edremix based on SwitchRecomp. **SwitchRecomp by MZ Labs.** This project adds a configurable PC presentation while keeping the original puzzle rules and game timing.
 
 > This repository and its release assets do not include Nintendo game content or keys. The setup accepts an unencrypted `.nup` package or your extracted ExeFS and updated RomFS folders. It does not decrypt encrypted `.NSP` or `.XCI` files. Use only game files you are authorized to use.
 
@@ -66,7 +66,7 @@ Increase internal resolution only if performance remains smooth. Frame generatio
 
 ## Current compatibility status
 
-The main menu and the first puzzle level were reached locally. The player confirmed that Xbox Bluetooth controls, block movement, and puzzle physics work as expected. This is an early community port: full-game completion, every level, and all PC hardware/driver combinations have not been verified. Frame generation and the highest internal-resolution settings are not part of the stable default profile.
+The previously used local build reached the main menu and first puzzle level; Xbox Bluetooth controls, block movement, and puzzle physics were confirmed working. However, the newly source-rebuilt runtime in this branch has **not** passed its startup smoke test: it remained at zero rendered frames with both the newly compiled game code and the previously used local game-code DLL. Treat this source build as not release-ready until startup and first-frame rendering are fixed and rechecked. This does not establish a defect in the already published v1.2.8 binary. Full-game completion, every level, and all PC hardware/driver combinations have not been verified. Frame generation and the highest internal-resolution settings are not part of the stable default profile.
 
 ## Build and rights
 
