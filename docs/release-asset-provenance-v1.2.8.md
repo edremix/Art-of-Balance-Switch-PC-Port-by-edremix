@@ -14,9 +14,9 @@ The SHA-256 values below are GitHub's published release-asset digests:
 
 | Asset | SHA-256 |
 |---|---|
-| `Art-of-Balance-PC-Port-v1.2.8-Source.zip` | `eb8d36d4e2aec199628191049a95f8fc0e7e5cbf8e7ec8e05eb7f341a976b2d6` |
-| `Art-of-Balance-PC-Port-v1.2.8-Windows-x64-Setup.exe` | `1a7572165454926f3e81e3f1753009062ce47295b19a925df16e60d4b5e3d1bc` |
-| `Art-of-Balance-PC-Port-v1.2.8-Windows-x64.zip` | `b9e3803f120770995f9efa970e51076b915f78566406f07aebeb68ac2f34b94e` |
+| [`Art-of-Balance-PC-Port-v1.2.8-Source.zip`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/download/v1.2.8/Art-of-Balance-PC-Port-v1.2.8-Source.zip) | `eb8d36d4e2aec199628191049a95f8fc0e7e5cbf8e7ec8e05eb7f341a976b2d6` |
+| [`Art-of-Balance-PC-Port-v1.2.8-Windows-x64-Setup.exe`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/download/v1.2.8/Art-of-Balance-PC-Port-v1.2.8-Windows-x64-Setup.exe) | `1a7572165454926f3e81e3f1753009062ce47295b19a925df16e60d4b5e3d1bc` |
+| [`Art-of-Balance-PC-Port-v1.2.8-Windows-x64.zip`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/download/v1.2.8/Art-of-Balance-PC-Port-v1.2.8-Windows-x64.zip) | `b9e3803f120770995f9efa970e51076b915f78566406f07aebeb68ac2f34b94e` |
 
 The release tag and source/build commit are different Git commits. The v1.2.8 assets predate the source/build record, and no build log or immutable artifact manifest ties those exact asset bytes to commit `1876575ea910fd917bcda0a46bf32b4cc192d001`. Their source-to-binary mapping is therefore **unverified**. The existing assets are left unchanged.
 
