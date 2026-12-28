@@ -20,6 +20,7 @@ The newly source-built runtime did not reach its first frame on the local Window
 
 - With a newly generated code DLL, the log initialized the modules and RomFS, then reported `frames=0`, `submits=1`, and `draws=0` after roughly 12 seconds.
 - The same source-built runtime was tested separately with the previously used local game-code DLL and matching local game data. It also stayed at `frames=0` and displayed no game image.
+- Afterward, the extracted folder used for the source build and the data folder from the previously used local test were compared locally: both had the same `exefs/main` and all 1,697 RomFS files matched by path and content. The original NUP file is not currently mounted, so a byte-for-byte NUP-import-versus-folder comparison could not be repeated.
 - Changing the local test renderer setting to the native Vulkan path did not change the result.
 
 The source-built runtime and the published v1.2.8 runtime are distinct artifacts, and the published RecompLauncher installation is reported to start. This points to a difference in the runtime artifacts, but does not establish the root cause. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
