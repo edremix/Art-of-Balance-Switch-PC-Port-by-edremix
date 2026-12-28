@@ -14,6 +14,10 @@ The developer reports that the **published v1.2.8 build installed through Recomp
 | Runtime build | The pinned source runtime built with Python 3.14.11 and the recorded llvm-mingw GCC wrapper. See [runtime provenance](runtime-build-provenance-v1.2.8.json). |
 | Game-code translation | A local compile from the developer's extracted game files completed and produced a code DLL. Those files and output were kept out of Git and removed from the temporary test directory. |
 
+## Input chronology and interpretation
+
+The developer clarified that early development used extracted ExeFS/RomFS folders. Their personal NUP was created from an NSP later, after that work was already well underway. Therefore, the earlier folder-based development was not performed from that NUP. The current local comparison confirms the two extracted data folders used in the runtime checks match, but the original NUP is unavailable for a fresh byte-for-byte comparison. The first-frame failure cannot currently be attributed to NUP versus folder input.
+
 ## Failed source-runtime smoke test
 
 The newly source-built runtime did not reach its first frame on the local Windows test PC:
