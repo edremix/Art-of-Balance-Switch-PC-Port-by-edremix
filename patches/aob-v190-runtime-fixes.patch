@@ -1,3 +1,4 @@
+Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.
 diff --git a/runtime/aob_profile_jpeg.h b/runtime/aob_profile_jpeg.h
 new file mode 100644
 index 0000000..1b494de
@@ -131,3 +132,4 @@ index 6d86955..bcbdf15 100644
 +      out32(c,(u32)sizeof aob_profile_jpeg); return 0; }
    }
    return stub_ok(o,c); }
+ 
