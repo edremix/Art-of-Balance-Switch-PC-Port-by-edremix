@@ -1,0 +1,32 @@
+# Local validation for v1.2.8 source build
+
+These results describe local checks on the developer PC. They do not represent a RecompLauncher team review or a cross-machine compatibility claim. No game dump, extracted game content, save data, or recompiled game DLL is included in this repository.
+
+## Passed checks
+
+| Check | Result |
+|---|---|
+| Pinned source patch | The port patch applies to SwitchRECOMP v190 commit `713c8618689afb26b904673a0f2f9901eb6baf7b`. |
+| NUP import | A locally owned `Art of Balance.nup` was recognized as title ID `01008EC006BE2000`; base version 0 and update version 65536 were merged into the prepared output. The NUP itself is not part of this repository. |
+| Folder input | The combined parent folder, direct ExeFS folder, direct RomFS folder, and separate ExeFS/RomFS selections passed the local input checks. |
+| Runtime build | The pinned source runtime built with Python 3.14.11 and the recorded llvm-mingw GCC wrapper. See [runtime provenance](runtime-build-provenance-v1.2.8.json). |
+| Game-code translation | A local compile from the developer's extracted game files completed and produced a code DLL. Those files and output were kept out of Git and removed from the temporary test directory. |
+
+## Failed source-runtime smoke test
+
+The newly source-built runtime did not reach its first frame on the local Windows test PC:
+
+- With a newly generated code DLL, the log initialized the modules and RomFS, then reported `frames=0`, `submits=1`, and `draws=0` after roughly 12 seconds.
+- The same source-built runtime was tested separately with the previously used local game-code DLL and matching local game data. It also stayed at `frames=0` and displayed no game image.
+- Changing the local test renderer setting to the native Vulkan path did not change the result.
+
+This isolates the regression to the source-built runtime path; it does not establish a root cause. The pinned-source runtime is **not ready for a replacement release** until the first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
+
+## Not verified
+
+- Gameplay from the pinned-source runtime, including menus, audio, controller input, and physics.
+- Full-game completion or testing on another PC.
+- A reproducible source-to-binary mapping for the published v1.2.8 assets.
+- Clearance of the separate RecompLauncher security review.
+
+Keep the v1.2.8 security review marked open until the RecompLauncher team clears it.
