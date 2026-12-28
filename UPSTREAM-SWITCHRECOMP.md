@@ -7,7 +7,9 @@
 - Resolved commit: `713c8618689afb26b904673a0f2f9901eb6baf7b`
 - License and notices: preserve the upstream AGPL-3.0 license, copyright notice, and `vendor/SwitchRecomp/NOTICE.txt` when redistributing source or binaries.
 
-The project vendors the CLI/runtime source subset needed for this port. It does not vendor upstream GUI/application projects or test content that is not used by the build. The subset is under `vendor/SwitchRecomp`. Port-specific edits are recorded in `patches/switchrecomp-v190-aob.patch`; port-only files include `nup_import.py` and `runtime/switchrecomp_win_compat.c`.
+The project vendors the CLI/runtime source subset needed for this port. It does not vendor upstream GUI/application projects or test content that is not used by the build. The subset is under `vendor/SwitchRecomp`. Port-specific edits are recorded in `patches/switchrecomp-v190-aob.patch` and the incremental `patches/aob-v190-runtime-fixes.patch`; port-only files include `nup_import.py` and `runtime/switchrecomp_win_compat.c`.
+
+The incremental runtime patch includes two original Art of Balance fragment-shader translations used by the deferred framebuffer passes, plus removal of an unused uniform declaration that crashes the AMD OpenGL compiler. It also supplies a generated neutral JPEG for the PC profile-image service, which the game queries during startup. The JPEG contains no game assets. These source changes are built into the runtime by `Build-Runtime.ps1`.
 
 ## Runtime build target
 
