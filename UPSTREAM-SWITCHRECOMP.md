@@ -19,6 +19,8 @@ The project vendors the CLI/runtime source subset needed for this port. It does 
 
 The command uses Python 3.14 with its standard-library `compression.zstd` module and an x86_64-w64-mingw32 GCC compiler. Python and compiler executable paths are explicit inputs. The build writes a local runtime and a `Build-Provenance.json` containing the tool versions, compiler hash, and output hash. Do not treat a runtime as reproducible unless those recorded values and the output hash match.
 
+The current source subset does not include SwitchRecomp's optional Windows archives `runtime/snxvk/libsnxvk.a`, `runtime/spvc/win/libspvc.a`, `runtime/opus/win/libopus.a`, the OpenH264 archives, or `runtime/vp9/win/libvpx.a`. SwitchRecomp therefore builds without its native Vulkan renderer, uses an LSFG stub, and disables those optional audio/video decoders. This candidate is not feature-equivalent to the historical v1.2.8 runtime. The missing libraries and their source/build steps must be pinned and accounted for before claiming a complete reproducible replacement.
+
 The generated build wrappers are compiled with the Windows .NET Framework 4.x `csc.exe`, `/target:winexe`, `/optimize+`, Windows Forms and Drawing references, and the checked-in `ArtOfBalance.ico`. `Build-Release.ps1` creates the local runtime, themed setup, portable RecompLauncher archive, and a source-only archive in that order. It does not upload files.
 
 ## v1.2.8 runtime provenance finding
