@@ -119,7 +119,7 @@ index 6d86955..bcbdf15 100644
  #include <math.h>
  
  KShmem* kshmem_new(u64 size, const char* name);
-@@ -499,8 +500,11 @@ static int profile_disp(SvcObj* o, IpcCtx* c){
+@@ -499,7 +500,10 @@ static int profile_disp(SvcObj* o, IpcCtx* c){
        if(c->cmd==0){ u64 a,s; buf_out(c,0,&a,&s); if(a){ memset(GP(a),0,s); } }
        u8 base[0x38]; memset(base,0,sizeof base); memcpy(base,g_user_id,16); u64 ts=1600000000; memcpy(base+0x10,&ts,8); strcpy((char*)base+0x18,"Player");
        outbytes(c,base,0x38); return 0; }
@@ -132,4 +132,3 @@ index 6d86955..bcbdf15 100644
 +      out32(c,(u32)sizeof aob_profile_jpeg); return 0; }
    }
    return stub_ok(o,c); }
- 
