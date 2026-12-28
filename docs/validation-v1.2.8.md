@@ -31,6 +31,12 @@ The newly source-built runtime did not reach its first frame on the local Window
 
 The controlled tests show that both the current source build and the unmodified prebuilt v190 runtime stall, while the v1.2.8-matching runtime renders with the same game files. This points to a behavioral difference between the historical v1.2.8 runtime and the available v190 baseline. The exact missing/changed code or build condition remains unknown.
 
+## Isolated stall reproduction
+
+The source-built runtime was launched again from a fresh temporary folder with copies of the local game-code DLL and prepared data. After 14 seconds it was still running but had produced no image. Its log reported `frames=0`, `submits=1`, and `draws=0`; at 6.71 seconds both the GPU worker and GL worker were idle. The log had reached the first 3D report-semaphore release before the stall. This is a repeatable startup stall, not a slow first shader compile or an input-format rejection. The temporary test folder is local only; no game data or log containing game content was added to Git.
+
+This observation narrows the symptom to the guest startup/GPU synchronization path, but it does not yet identify a safe source correction. Do not add a timeout or alter semaphore semantics as a speculative fix: that could conceal a synchronization bug and create hangs or incorrect rendering later in the game.
+
 ## Historical project note
 
 The prior v1.2.8 project README says that the release used the known-good runtime and deliberately left out `Build-Runtime.ps1` because rebuilding with the then-available local compiler output reproduced the black-screen regression. The v1.2.7 changelog also records resolving RecompLauncher’s black screen by staging the known-good v190 runtime beside the prepared game files. These historical notes agree with the controlled runtime comparison above. The later source branch reintroduced runtime rebuilding as a release step without a passing first-frame test; that release path must remain blocked until the runtime source/build is corrected and validated. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
