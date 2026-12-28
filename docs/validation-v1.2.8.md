@@ -9,10 +9,18 @@ The developer reports that the **published v1.2.8 build installed through Recomp
 | Check | Result |
 |---|---|
 | Pinned source patch | The port patch applies to SwitchRECOMP v190 commit `713c8618689afb26b904673a0f2f9901eb6baf7b`. |
-| NUP import | A locally owned `Art of Balance.nup` was recognized as title ID `01008EC006BE2000`; base version 0 and update version 65536 were merged into the prepared output. The NUP itself is not part of this repository. |
+| NUP import and recompile | Freshly tested from the developer-provided local NUP: title ID `01008EC006BE2000`, base version 0, update version 65536; SwitchRecomp generated and linked the game-code DLL. The NUP and generated code are not part of this repository. |
 | Folder input | The combined parent folder, direct ExeFS folder, direct RomFS folder, and separate ExeFS/RomFS selections passed the local input checks. |
 | Runtime build | The pinned source runtime built with Python 3.14.11 and the recorded llvm-mingw GCC wrapper. See [runtime provenance](runtime-build-provenance-v1.2.8.json). |
 | Game-code translation | A local compile from the developer's extracted game files completed and produced a code DLL. Those files and output were kept out of Git and removed from the temporary test directory. |
+
+
+## Fresh NUP runtime smoke test
+
+On 2026-12-28, the supplied local NUP was imported into a new isolated folder, then recompiled with the pinned SwitchRECOMP v190 source and the recorded Windows toolchain. The newly generated game-code DLL was run with the exact local runtime whose SHA-256 matches the published v1.2.8 runtime. It rendered 124 frames at 6.70 seconds and 425 frames at 11.70 seconds. The runtime log also reported non-silent stereo PCM with music active. This confirms that the provided NUP is accepted, recompiles successfully, and runs with the known-good v1.2.8 runtime on this PC.
+
+This test does not establish a byte-for-byte match between the NUP and the earlier extracted folder because that folder is not currently available for comparison. It does show that the NUP itself is not the reason this build fails with the source-built runtime: the same NUP-generated code reaches gameplay rendering with the v1.2.8 runtime. No NUP, game-code DLL, generated C, or runtime log was added to Git.
+
 
 ## Input chronology and interpretation
 
@@ -43,7 +51,7 @@ The prior v1.2.8 project README says that the release used the known-good runtim
 
 ## Not verified
 
-- Gameplay from the pinned-source runtime, including menus, audio, controller input, and physics. The reported v1.2.8 startup has not been independently repeated in this test session.
+- Gameplay from the pinned-source runtime, including menus, audio, controller input, and physics. The successful v1.2.8 test confirms startup/rendering and active music but is not a full gameplay, controller, or physics verification.
 - Full-game completion or testing on another PC.
 - A reproducible source-to-binary mapping for the published v1.2.8 assets.
 - Clearance of the separate RecompLauncher security review.
