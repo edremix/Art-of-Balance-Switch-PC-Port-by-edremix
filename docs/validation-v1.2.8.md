@@ -24,10 +24,11 @@ The newly source-built runtime did not reach its first frame on the local Window
 
 - With a newly generated code DLL, the log initialized the modules and RomFS, then reported `frames=0`, `submits=1`, and `draws=0` after roughly 12 seconds.
 - The same source-built runtime was tested separately with the previously used local game-code DLL and matching local game data. It also stayed at `frames=0` and displayed no game image.
+- A controlled comparison then replaced only the runtime in an isolated copy, using the same game-code DLL, hints, INI, and data. The local runtime whose SHA-256 matches the v1.2.8 published binary (`cba3c6588478adb9e72309429cd150e59db98854c83083262784fd472ecf44aa`) reached 135 frames at 6.72 seconds and 436 frames at 11.72 seconds. The source-built runtime stayed at zero frames with those same inputs.
 - Afterward, the extracted folder used for the source build and the data folder from the previously used local test were compared locally: both had the same `exefs/main` and all 1,697 RomFS files matched by path and content. The original NUP file is not currently mounted, so a byte-for-byte NUP-import-versus-folder comparison could not be repeated.
 - Changing the local test renderer setting to the native Vulkan path did not change the result.
 
-The source-built runtime and the published v1.2.8 runtime are distinct artifacts, and the published RecompLauncher installation is reported to start. This points to a difference in the runtime artifacts, but does not establish the root cause. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
+The controlled test confirms the startup difference is in the runtime executable/build: the v1.2.8-matching runtime rendered with the same game files that the source-built runtime did not. The test does not identify which source change or build option causes the regression. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
 
 ## Not verified
 
