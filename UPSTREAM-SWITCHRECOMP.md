@@ -2,12 +2,13 @@
 
 ## Upstream pin
 
-- Repository: <https://github.com/SwitchRECOMP-Dev/SwitchRECOMP>
+- Upstream repository: [SwitchRECOMP](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP)
 - Release tag: `v190`
-- Resolved commit: `713c8618689afb26b904673a0f2f9901eb6baf7b`
-- License and notices: preserve the upstream AGPL-3.0 license, copyright notice, and `vendor/SwitchRecomp/NOTICE.txt` when redistributing source or binaries.
+- Resolved source commit: [`713c8618689afb26b904673a0f2f9901eb6baf7b`](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP/tree/713c8618689afb26b904673a0f2f9901eb6baf7b)
+- Upstream license at that exact commit: [`LICENSE.txt`](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP/blob/713c8618689afb26b904673a0f2f9901eb6baf7b/LICENSE.txt)
+- Additional terms and attribution: [upstream `NOTICE.txt`](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP/blob/713c8618689afb26b904673a0f2f9901eb6baf7b/NOTICE.txt), also retained as [`vendor/SwitchRecomp/NOTICE.txt`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp/NOTICE.txt)
 
-The project vendors the CLI/runtime source subset needed for this port. It does not vendor upstream GUI/application projects or test content that is not used by the build. The subset is under `vendor/SwitchRecomp`. Port-specific edits are recorded in `patches/switchrecomp-v190-aob.patch`; port-only files include `nup_import.py` and `runtime/switchrecomp_win_compat.c`.
+The project vendors the CLI/runtime source subset needed for this port at [`vendor/SwitchRecomp`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/tree/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp). It does not vendor upstream GUI/application projects or test content that is not used by the build. The port patch is [`patches/switchrecomp-v190-aob.patch`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/patches/switchrecomp-v190-aob.patch); port-only files include [`nup_import.py`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp/nup_import.py) and [`runtime/switchrecomp_win_compat.c`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp/runtime/switchrecomp_win_compat.c).
 
 ## Runtime build target
 
