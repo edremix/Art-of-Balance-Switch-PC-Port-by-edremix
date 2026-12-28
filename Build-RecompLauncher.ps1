@@ -11,7 +11,7 @@ if (-not (Test-Path -LiteralPath $compiler)) {
   throw 'The Windows .NET Framework C# compiler (csc.exe) is required to build the portable launcher.'
 }
 
-& $compiler /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "/out:$OutputPath" (Join-Path $PSScriptRoot 'AobRecompLauncher.cs')
+$icon = Join-Path $PSScriptRoot 'ArtOfBalance.ico'
+& $compiler /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "/win32icon:$icon" "/out:$OutputPath" (Join-Path $PSScriptRoot 'AobRecompLauncher.cs')
 if ($LASTEXITCODE -ne 0) { throw "csc.exe failed with exit code $LASTEXITCODE" }
 Write-Output "Built $OutputPath"
-

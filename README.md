@@ -1,12 +1,12 @@
 # Art of Balance Switch PC-Port by edremix
 
-<a href="https://recomplauncher.com/game/art-of-balance-switch-pc-port-by-edremix"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Current GitHub release 1.2.8 · Windows x64 · HD/PC version · no game ROM or recompiled game code included**
+**Latest release v1.2.8 · Windows x64 · HD/PC version · no game ROM included**
 
-A community-made Windows PC port based on a native SwitchRecomp build of *Art of Balance*. This release adds a configurable PC presentation while keeping the original puzzle rules and game timing. Version 1.2.8 restores unencrypted NUP selection in the themed setup, standalone launcher and RecompLauncher.
+A community-made Windows PC port based on a native SwitchRecomp build of *Art of Balance*. This release adds a configurable PC presentation while keeping the original puzzle rules and game timing.
 
-> This repository and its release assets do not include Nintendo game content or keys. The current 1.2.8 standalone setup and RecompLauncher support an unencrypted `.nup` package or extracted ExeFS and updated RomFS folders. Encrypted `.nsp` and `.xci` files are not parsed. Use only game files you are authorized to use.
+> This repository and its release assets do not include Nintendo game content or keys. The setup accepts an unencrypted `.nup` package or your extracted ExeFS and updated RomFS folders. It does not decrypt encrypted `.NSP` or `.XCI` files. Use only game files you are authorized to use.
 
 ## HD and PC improvements
 
@@ -43,17 +43,17 @@ The 16:9 images are direct captures from the running PC port. The ultrawide imag
 
 ## Download and install
 
-The ROM-free installer is a [separate download on GitHub Releases](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/latest), named `Art-of-Balance-PC-Port-v1.2.8-Windows-x64-Setup.exe`. Its themed setup accepts an unencrypted NUP or extracted ExeFS and updated RomFS folders, plus an installation folder. It compiles the selected game locally after asking before downloading portable compiler tools. This Setup installer is separate from the portable package in the RecompLauncher catalog.
+The ROM-free installer is a [separate download on GitHub Releases](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/latest), named `Art-of-Balance-PC-Port-v1.2.8-Windows-x64-Setup.exe`. Its themed setup window accepts either your unencrypted `.nup` containing the base game and updates, or separate extracted ExeFS and updated RomFS folders. It validates and unpacks NUP locally, then compiles the game after asking before downloading portable compiler tools. RecompLauncher does not run setup installers; install the portable ZIP there. RecompLauncher offers a folder or `.nup` file input. Starting `AobRecompLauncher.exe` outside RecompLauncher opens a branded setup window with separate **Choose Folder** and **Choose NUP File** buttons.
 
 See [Installation Guide](Installation%20Guide.md) and [Setup Guide](Setup%20Guide.md).
 
 ## RecompLauncher
 
-The portable Windows x64 release archive includes `recomplauncher.json`. In RecompLauncher, choose your unencrypted `.nup` file containing the Art of Balance base game and update, the parent folder containing `exefs/main` and updated `romfs`, or an existing SwitchRecomp output containing a matching `*_code.dll` and `*_data/romfs` pair. NUP files are checked against the Art of Balance title ID and deeply hash-verified, then the newest matching update is merged and recompiled locally into RecompLauncher's managed game-data folder. Before the first compile, the launcher asks permission to download portable Python and GCC; SwitchRecomp verifies their checksums, and they stay in the managed data folder. Encrypted `.nsp` and `.xci` files are not parsed by this port; extract them with your own keys first. The Release 1.0 installer is not compatible with RecompLauncher; use the portable ZIP from a RecompLauncher-enabled release.
+The portable Windows x64 release archive includes `recomplauncher.json`. In RecompLauncher, choose your unencrypted `.nup` with the base game and update, an extracted folder containing `exefs/main` and an already updated `romfs`, or a prepared SwitchRecomp output folder. NUP packages are validated and unpacked locally; updates are merged before recompilation into RecompLauncher's managed game-data folder. Before the first compile, the launcher asks permission to download portable Python and GCC; SwitchRecomp verifies their checksums, and they stay in the managed data folder. Encrypted `.nsp` and `.xci` files are not decrypted or accepted. The Release 1.0 installer is not compatible with RecompLauncher; use the portable ZIP from this release.
 
-Download the matching `Art-of-Balance-PC-Port-v1.2.8-Source.zip` from the [v1.2.8 release](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/releases/tag/v1.2.8) for the source and build files for that release. The checked-in build scripts on main retain 1.2.6 output defaults and are **not independently verified as reproducing the 1.2.8 artifacts**; do not simply rename their outputs. The published portable ZIP and separate installer have SHA-256 sidecars. No ROM or recompiled game code is included.
+The source build pins SwitchRECOMP v190 to commit `713c8618689afb26b904673a0f2f9901eb6baf7b` and records the port patch in `patches/switchrecomp-v190-aob.patch`. `Build-Release.ps1` rebuilds the runtime from that source target, compiles the installer and standalone launcher, and creates the portable and source archives. Pass absolute paths to Python 3.14 and `x86_64-w64-mingw32-gcc.exe`; the build records tool versions and hashes in `Build-Provenance.json`. The source archive contains source and build scripts only, without any compiled executables, game dump, keys, or recompiled game-code DLL. See [SwitchRECOMP pin and build details](UPSTREAM-SWITCHRECOMP.md).
 
-The GitHub release is distinct from RecompLauncher review clearance. The executables are unsigned; antivirus reputation warnings may occur. Verify checksums for integrity, and do not bypass security warnings. A checksum does not certify safety.
+The v1.2.8 package runtime and the local v190 runtime binary are different files (different sizes and SHA-256 hashes). The old runtime's exact build provenance is unverified. This source branch removes that binary from the source target and describes a reproducible build from the pinned source. RecompLauncher security review remains open until its team clears the package.
 
 ## Recommended settings
 
@@ -71,6 +71,5 @@ The main menu and the first puzzle level were reached locally. The player confir
 ## Build and rights
 
 The port is based on SwitchRecomp. See [LICENSE.txt](LICENSE.txt), [NOTICE.txt](NOTICE.txt), and [libopus-LICENSE.txt](libopus-LICENSE.txt) for third-party notices. *Art of Balance* and its original assets remain the property of their respective rights holders. This project is not affiliated with or endorsed by them. Do not upload game ROMs, extracted game content, recompiled game-code DLLs, or save data to this repository.
-
 
 

@@ -1,50 +1,49 @@
 param(
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.6-Source.zip')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.8-Source.zip')
 )
 
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = [IO.Path]::GetFullPath($PSScriptRoot)
 $output = [IO.Path]::GetFullPath($OutputPath)
 $outputDir = [IO.Path]::GetDirectoryName($output)
-$vendor = Join-Path $root 'vendor\SwitchRecomp'
-if (-not (Test-Path -LiteralPath $vendor -PathType Container)) { throw "SwitchRecomp source tree not found: $vendor" }
 if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) { [IO.Directory]::CreateDirectory($outputDir) | Out-Null }
 
+$files = @(
+  '.gitignore', 'AobRecompLauncher.cs', 'ArtOfBalance.ico',
+  'Aob-Audio-Update.ini', 'Aob-Launcher.ps1', 'Aob-Launcher.cmd', 'Build-Installer.ps1', 'Build-PortableZip.ps1', 'Build-RecompLauncher.ps1', 'Build-Runtime.ps1', 'Build-SourceZip.ps1', 'Copy-SwitchRecompSources.ps1', 'Build-Release.ps1', 'Test-GameImport.ps1',
+  'CHANGELOG.md', 'Installation Guide.md', 'InstallerSource-Bootstrapper.cs', 'LICENSE.txt', 'NOTICE.txt', 'README.md',
+  'RecompLauncher Setup.md', 'SECURITY.md', 'Setup Guide.md', 'libopus-LICENSE.txt', 'recomplauncher.json', 'UPSTREAM-SWITCHRECOMP.md'
+)
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('aob-source-' + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($stage) | Out-Null
 try {
-  $tracked = @(& git -C $root ls-files)
-  if ($LASTEXITCODE -ne 0 -or $tracked.Count -eq 0) { throw 'Could not enumerate tracked project source files.' }
-  foreach ($relative in $tracked) {
-    if ([string]::IsNullOrWhiteSpace($relative) -or $relative -match '(^|[\\/])\.git([\\/]|$)|(^|[\\/])artifacts([\\/]|$)|(^|[\\/])audit([\\/]|$)|(^|[\\/])__pycache__([\\/]|$)') { continue }
-    if ([IO.Path]::GetExtension($relative) -in @('.o', '.obj', '.pyc', '.nup', '.nsp', '.xci', '.nca', '.sav')) { continue }
-    if ($relative -match '(^|[\\/])romfs([\\/]|$)|(^|[\\/])exefs([\\/]|$)|_code\.dll$|_data([\\/]|$)') { continue }
+  foreach ($relative in $files) {
     $source = Join-Path $root $relative
-    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Tracked source file is missing: $relative" }
-    $item = Get-Item -LiteralPath $source -Force
-    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Refusing a linked project file: $relative" }
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Required source file is missing: $relative" }
     $target = Join-Path $stage $relative
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
     Copy-Item -LiteralPath $source -Destination $target
   }
-
-  $vendorFiles = Get-ChildItem -LiteralPath $vendor -File -Recurse
-  foreach ($file in $vendorFiles) {
-    $relative = $file.FullName.Substring($vendor.Length).TrimStart('\')
-    if ($file.Extension -in @('.o', '.obj', '.pyc', '.nup', '.nsp', '.xci', '.nca', '.sav') -or
-        $relative -match '(^|[\\/])romfs([\\/]|$)|(^|[\\/])exefs([\\/]|$)|(^|[\\/])__pycache__([\\/]|$)|_code\.dll$|_data([\\/]|$)') { continue }
-    if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "Refusing a linked vendor file: $($file.FullName)" }
-    $target = Join-Path (Join-Path $stage 'vendor\SwitchRecomp') $relative
+  foreach ($folder in @('docs', 'patches', 'vendor\SwitchRecomp')) {
+    $source = Join-Path $root $folder
+    if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Required source folder is missing: $folder" }
+    $target = Join-Path $stage $folder
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
-    Copy-Item -LiteralPath $file.FullName -Destination $target
+    if ($folder -eq 'vendor\SwitchRecomp') {
+      & (Join-Path $root 'Copy-SwitchRecompSources.ps1') -SourcePath $source -DestinationPath $target
+    } else {
+      Copy-Item -LiteralPath $source -Destination $target -Recurse
+    }
   }
-
+  $binary = Get-ChildItem -LiteralPath $stage -File -Recurse | Where-Object { $_.Extension -match '^(?i)\.(exe|dll|nup|nsp|xci|nca|nro|sav|pyc|pyo|o|obj|a|lib)$' }
+  if ($binary) { throw "Source archive contains a generated or game-specific binary: $($binary[0].FullName)" }
   if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Force }
   [IO.Compression.ZipFile]::CreateFromDirectory($stage, $output, [IO.Compression.CompressionLevel]::Optimal, $false)
   $hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant()
   Set-Content -LiteralPath ($output + '.sha256') -Value ($hash + '  ' + [IO.Path]::GetFileName($output)) -Encoding ascii
-  Write-Output "Created source archive without generated game-code objects: $output"
+  Write-Output "Created source archive: $output"
   Write-Output "SHA-256: $hash"
 } finally {
   $resolvedStage = [IO.Path]::GetFullPath($stage)

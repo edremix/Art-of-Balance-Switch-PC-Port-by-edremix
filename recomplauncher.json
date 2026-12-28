@@ -6,12 +6,9 @@
     {
       "id": "game",
       "role": "game",
-      "label": "Art of Balance game (.nup or extracted files)",
-      "help": "Choose your unencrypted .nup containing the base game and update, the single parent folder containing exefs\\main and updated romfs, or an existing SwitchRecomp output folder. NUP files are verified and prepared locally. Encrypted .nsp/.xci containers are not supported.",
-      "formats": [
-        { "type": "file", "extensions": ["nup"] },
-        { "type": "folder" }
-      ]
+      "label": "Art of Balance game folder or unencrypted NUP (.nup)",
+      "help": "Choose an extracted folder containing exefs\\main and updated romfs, an unencrypted .nup with the base game and update, or an existing SwitchRecomp output folder. Raw encrypted .nsp and .xci files are not supported.",
+      "formats": [{ "type": "folder" }, { "type": "file", "extensions": ["nup"] }]
     }
   ],
   "start": {

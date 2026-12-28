@@ -2,6 +2,8 @@
 
 Open the Start Menu shortcut to configure the game before launch. The launcher saves settings to `Aob-Audio-Update.ini`.
 
+For a fresh install, choose either your unencrypted `.nup` containing the base game and its update, or the extracted ExeFS and updated RomFS folders. Setup checks and unpacks NUP locally before compiling. Encrypted `.nsp` and `.xci` files are not decrypted or supported.
+
 ## Recommended profile
 
 - Renderer: **OpenGL**
