@@ -940,7 +940,21 @@ static Sh* shader_get(u64 gva_code, int stage, u32 attr_int, u32 attr_sint){
   if(s->si.unsupported && strstr(s->si.first_unsupported,"untracked")){ static int nd; if(nd<8){ nd++; char fp[200]; plat_mkdir("captures"); plat_mkdir("captures/failed");
       snprintf(fp,sizeof fp,"captures/failed/%016llx_%s.bin",(unsigned long long)h,stage==ST_VS?"vs":"fs"); aw_write(fp,code,0x10000,0);
       LOG("shader %016llx saved to %s (send it so the missing texture can be analyzed)\n",(unsigned long long)h,fp); } }
+  // Art of Balance's two deferred framebuffer passes use integer pixel coordinates.
+  // Keep the frame-buffer fetch aligned on AMD's GLSL compiler.
+  if(src && stage==ST_FS && (h==0x8a468e315f3a42d5ULL || h==0x0e8afbdf3b3f098aULL)){
+    int light=h==0x8a468e315f3a42d5ULL;
+    for(int k=0;k<(light?4:1);k++){
+      char old[160], rep[128];
+      sprintf(old,"texture(tex%d, vec2(uintBitsToFloat(r%d),uintBitsToFloat(r%d)))",k,light?6:1,light?7:2);
+      sprintf(rep,"texelFetch(tex%d, ivec2(gl_FragCoord.xy), 0)",k);
+      char* at=strstr(src,old);
+      if(at && strlen(rep)<=strlen(old)){memset(at,' ',strlen(old));memcpy(at,rep,strlen(rep));}
+    }
+  }
   src=sh_post(src,stage);
+  // AMD's GLSL compiler crashes on an unused SWR_RS uniform block in this fragment shader.
+  if(src && stage==ST_FS){char* q=strstr(src,"layout(std140, binding=83) uniform SWR_RS { vec4 swr_rs; };"); if(q && !strstr(q+strlen("layout(std140, binding=83) uniform SWR_RS { vec4 swr_rs; };"),"swr_rs")) memset(q,32,strlen("layout(std140, binding=83) uniform SWR_RS { vec4 swr_rs; };"));}
   if(!src) s->failed=1;
   s->src=src; src=NULL;   /* only compiled if it isn't in the disk cache */
   { static int dump=-1; if(dump<0){ dump=getenv("SWR_DUMP_SHADERS")!=NULL; } if(dump && s->src){ char pth[256]; snprintf(pth,sizeof pth,"shader_%016llx_%d.glsl",(unsigned long long)h,stage); FILE* f=fopen(pth,"w"); if(f){ fputs(s->src,f); fclose(f);} } }

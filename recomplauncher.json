@@ -29,7 +29,7 @@
     {
       "id": "main",
       "format": "ini",
-      "file": [{ "path": "{install}/Aob-Audio-Update.ini" }],
+      "file": [{ "path": "{install}/Art-of-Balance.ini" }],
       "new": {
         "Display/docked": "1",
         "Display/fullscreen": "0",
@@ -147,5 +147,5 @@
       "defaults": { "Frame generation/lsfg": "0" }
     }
   ],
-  "saves": ["{data}/game-files/Aob-Audio-Update_data/save/user"]
+  "saves": ["{data}/game-files/Art-of-Balance_data/save/user"]
 }

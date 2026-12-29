@@ -3,8 +3,14 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
-$iniPath = Join-Path $base 'Aob-Audio-Update.ini'
-$exePath = Join-Path $base 'Aob-Audio-Update.exe'
+$iniPath = Join-Path $base 'Art-of-Balance.ini'
+$legacyIniPath = Join-Path $base 'Aob-Audio-Update.ini'
+$exePath = Join-Path $base 'Art-of-Balance.exe'
+$codePath = Join-Path $base 'Art-of-Balance_code.dll'
+$dataPath = Join-Path $base 'Art-of-Balance_data'
+if (-not (Test-Path -LiteralPath $iniPath) -and (Test-Path -LiteralPath $legacyIniPath)) {
+  Copy-Item -LiteralPath $legacyIniPath -Destination $iniPath
+}
 $script:iniText = [System.IO.File]::ReadAllText($iniPath)
 $nl = [Environment]::NewLine
 
@@ -286,6 +292,10 @@ $start.Add_Click({
   try {
     & $saveSettings
     if (-not (Test-Path -LiteralPath $exePath)) { throw "Game executable not found: $exePath" }
+    if (-not (Test-Path -LiteralPath $codePath)) { throw "Game code not found: $codePath" }
+    if (-not (Test-Path -LiteralPath (Join-Path $dataPath 'romfs'))) { throw "Game data not found: $dataPath" }
+    # The runtime derives its sidecar paths from its own executable basename.
+    # Keep the matched Art-of-Balance_* names and do not pass ignored CLI paths.
     Start-Process -FilePath $exePath -WorkingDirectory $base
     $form.Close()
   }

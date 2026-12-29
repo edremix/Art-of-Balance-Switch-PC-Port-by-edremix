@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory = $true)][string]$Python,
   [Parameter(Mandatory = $true)][string]$Compiler,
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'Aob-Audio-Update.exe')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'Art-of-Balance.exe')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,7 +27,7 @@ $runtimeHash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowe
 $compilerHash = (Get-FileHash -LiteralPath $compilerPath -Algorithm SHA256).Hash.ToLowerInvariant()
 $provenance = [ordered]@{
   product = 'Art of Balance Switch PC Port by edremix'
-  sourceBase = 'SwitchRECOMP-Dev/SwitchRECOMP v190, commit 713c8618689afb26b904673a0f2f9901eb6baf7b plus patches/switchrecomp-v190-aob.patch'
+  sourceBase = 'SwitchRECOMP-Dev/SwitchRECOMP v190, commit 713c8618689afb26b904673a0f2f9901eb6baf7b plus patches/switchrecomp-v190-aob.patch and patches/aob-v190-runtime-fixes.patch'
   command = 'python switchrecomp.py --build-runtime --target win64 --backend win32 --cc <compiler-path>'
   pythonVersion = $pythonVersion
   compiler = [IO.Path]::GetFileName($compilerPath)

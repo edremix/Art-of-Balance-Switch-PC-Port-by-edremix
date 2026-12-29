@@ -1,6 +1,6 @@
 # Setup Guide
 
-Open the Start Menu shortcut to configure the game before launch. The launcher saves settings to `Aob-Audio-Update.ini`.
+Open the Start Menu shortcut to configure the game before launch. The launcher saves settings to `Art-of-Balance.ini`. Existing installs migrate settings from `Aob-Audio-Update.ini` on first launch.
 
 For a fresh install, choose either your unencrypted `.nup` containing the base game and its update, or the extracted ExeFS and updated RomFS folders. Setup checks and unpacks NUP locally before compiling. Encrypted `.nsp` and `.xci` files are not decrypted or supported.
 
@@ -28,6 +28,6 @@ Lossless Scaling frame generation requires the separately installed Lossless Sca
 
 ## Troubleshooting
 
-- If the game cannot find its data, reinstall and select the `Aob-Audio-Update_code.dll` that has the matching `Aob-Audio-Update_data` folder beside it.
+- If you import an existing SwitchRecomp output, select the `*_code.dll` file with its matching `*_data` folder. RecompLauncher copies both into its managed folder as `Art-of-Balance_code.dll` and `Art-of-Balance_data`.
 - If rendering flickers or the game slows down, restore OpenGL, 75% internal resolution, and frame generation off.
-- Review `Aob-Audio-Update.log` in the installation folder if startup fails.
+- Review `Art-of-Balance.log` in the installation folder if startup fails.
