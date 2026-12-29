@@ -4,7 +4,7 @@
 
 **Latest release v1.2.8 · Windows x64 · HD/PC version · no game ROM included**
 
-A community-made Windows PC port based on a native SwitchRecomp build of *Art of Balance*. This release adds a configurable PC presentation while keeping the original puzzle rules and game timing.
+A community-made Windows PC port by edremix based on SwitchRecomp. **SwitchRecomp by MZ Labs.** This project adds a configurable PC presentation while keeping the original puzzle rules and game timing.
 
 > This repository and its release assets do not include Nintendo game content or keys. The setup accepts an unencrypted `.nup` package or your extracted ExeFS and updated RomFS folders. It does not decrypt encrypted `.NSP` or `.XCI` files. Use only game files you are authorized to use.
 
@@ -53,7 +53,7 @@ The portable Windows x64 release archive includes `recomplauncher.json`. In Reco
 
 The source build pins SwitchRECOMP v190 to commit `713c8618689afb26b904673a0f2f9901eb6baf7b` and records the port patch in `patches/switchrecomp-v190-aob.patch`. `Build-Release.ps1` rebuilds the runtime from that source target, compiles the installer and standalone launcher, and creates the portable and source archives. Pass absolute paths to Python 3.14 and `x86_64-w64-mingw32-gcc.exe`; the build records tool versions and hashes in `Build-Provenance.json`. The source archive contains source and build scripts only, without any compiled executables, game dump, keys, or recompiled game-code DLL. See [SwitchRECOMP pin and build details](UPSTREAM-SWITCHRECOMP.md).
 
-The v1.2.8 package runtime and the local v190 runtime binary are different files (different sizes and SHA-256 hashes). The old runtime's exact build provenance is unverified. This source branch removes that binary from the source target and describes a reproducible build from the pinned source. RecompLauncher security review remains open until its team clears the package.
+The v1.2.8 package runtime and the locally available v190 runtime binary are different files (different sizes and SHA-256 hashes). The old runtime's exact build provenance is unverified. The prior v1.2.8 project notes say the known-good runtime was retained because rebuilding with the available compiler reproduced the black-screen regression. The current source-built runtime and stock v190 runtime both fail the local first-frame test, so outputs from `Build-Release.ps1` are **not a playable replacement release** until that regression is fixed and retested. The current source subset also lacks optional runtime archives for native Vulkan, LSFG, and several audio/video decoders, so its build is not feature-equivalent to the historical runtime. RecompLauncher security review remains open until its team clears the package.
 
 ## Recommended settings
 
@@ -66,7 +66,7 @@ Increase internal resolution only if performance remains smooth. Frame generatio
 
 ## Current compatibility status
 
-The main menu and the first puzzle level were reached locally. The player confirmed that Xbox Bluetooth controls, block movement, and puzzle physics work as expected. This is an early community port: full-game completion, every level, and all PC hardware/driver combinations have not been verified. Frame generation and the highest internal-resolution settings are not part of the stable default profile.
+The previously used local build reached the main menu and first puzzle level; Xbox Bluetooth controls, block movement, and puzzle physics were confirmed working. However, the newly source-rebuilt runtime in this branch has **not** passed its startup smoke test: it remained at zero rendered frames with both the newly compiled game code and the previously used local game-code DLL. Treat this source build as not release-ready until startup and first-frame rendering are fixed and rechecked. A controlled local test confirms the v1.2.8-matching runtime renders with the same game files: 436 frames appeared by 11.72 seconds. Both the source-built runtime and the unmodified prebuilt v190 runtime stayed at zero frames. This points to behavior present in the historical v1.2.8 runtime but absent or different in the available v190 baseline; the cause remains unknown. The developer also reports that v1.2.8 starts through RecompLauncher. Full-game completion, every level, and all PC hardware/driver combinations have not been verified. Frame generation and the highest internal-resolution settings are not part of the stable default profile.
 
 ## Build and rights
 

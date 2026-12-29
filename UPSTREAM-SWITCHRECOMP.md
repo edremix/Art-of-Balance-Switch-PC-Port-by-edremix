@@ -2,12 +2,13 @@
 
 ## Upstream pin
 
-- Repository: <https://github.com/SwitchRECOMP-Dev/SwitchRECOMP>
+- Upstream repository: [SwitchRECOMP](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP)
 - Release tag: `v190`
-- Resolved commit: `713c8618689afb26b904673a0f2f9901eb6baf7b`
-- License and notices: preserve the upstream AGPL-3.0 license, copyright notice, and `vendor/SwitchRecomp/NOTICE.txt` when redistributing source or binaries.
+- Resolved source commit: [`713c8618689afb26b904673a0f2f9901eb6baf7b`](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP/tree/713c8618689afb26b904673a0f2f9901eb6baf7b)
+- Upstream license at that exact commit: [`LICENSE.txt`](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP/blob/713c8618689afb26b904673a0f2f9901eb6baf7b/LICENSE.txt)
+- Additional terms and attribution: [upstream `NOTICE.txt`](https://github.com/SwitchRECOMP-Dev/SwitchRECOMP/blob/713c8618689afb26b904673a0f2f9901eb6baf7b/NOTICE.txt), also retained as [`vendor/SwitchRecomp/NOTICE.txt`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp/NOTICE.txt)
 
-The project vendors the CLI/runtime source subset needed for this port. It does not vendor upstream GUI/application projects or test content that is not used by the build. The subset is under `vendor/SwitchRecomp`. Port-specific edits are recorded in `patches/switchrecomp-v190-aob.patch`; port-only files include `nup_import.py` and `runtime/switchrecomp_win_compat.c`.
+The project vendors the CLI/runtime source subset needed for this port at [`vendor/SwitchRecomp`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/tree/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp). It does not vendor upstream GUI/application projects or test content that is not used by the build. The port patch is [`patches/switchrecomp-v190-aob.patch`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/patches/switchrecomp-v190-aob.patch); port-only files include [`nup_import.py`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp/nup_import.py) and [`runtime/switchrecomp_win_compat.c`](https://github.com/edremix/Art-of-Balance-Switch-PC-Port-by-edremix/blob/1876575ea910fd917bcda0a46bf32b4cc192d001/vendor/SwitchRecomp/runtime/switchrecomp_win_compat.c).
 
 ## Runtime build target
 
@@ -19,6 +20,8 @@ The project vendors the CLI/runtime source subset needed for this port. It does 
 
 The command uses Python 3.14 with its standard-library `compression.zstd` module and an x86_64-w64-mingw32 GCC compiler. Python and compiler executable paths are explicit inputs. The build writes a local runtime and a `Build-Provenance.json` containing the tool versions, compiler hash, and output hash. Do not treat a runtime as reproducible unless those recorded values and the output hash match.
 
+The current source subset does not include SwitchRecomp's optional Windows archives `runtime/snxvk/libsnxvk.a`, `runtime/spvc/win/libspvc.a`, `runtime/opus/win/libopus.a`, the OpenH264 archives, or `runtime/vp9/win/libvpx.a`. SwitchRecomp therefore builds without its native Vulkan renderer, uses an LSFG stub, and disables those optional audio/video decoders. This candidate is not feature-equivalent to the historical v1.2.8 runtime. The missing libraries and their source/build steps must be pinned and accounted for before claiming a complete reproducible replacement.
+
 The generated build wrappers are compiled with the Windows .NET Framework 4.x `csc.exe`, `/target:winexe`, `/optimize+`, Windows Forms and Drawing references, and the checked-in `ArtOfBalance.ico`. `Build-Release.ps1` creates the local runtime, themed setup, portable RecompLauncher archive, and a source-only archive in that order. It does not upload files.
 
 ## v1.2.8 runtime provenance finding
@@ -28,3 +31,10 @@ The `Aob-Audio-Update.exe` inside the v1.2.8 source and portable archives is 1,4
 ## Security review boundary
 
 The separate RecompLauncher security review for the v1.2.8 package is **OPEN** until the RecompLauncher team clears it. Source/build provenance and local import validation do not count as that review or as a release approval.
+
+
+## Source subset and notices
+
+The checked-in vendor tree is a source subset, not a complete copy of the upstream repository. The upstream notice also points to license material under `tool/audio_decode` and `tool/deps`; those directories are not included in this subset and are not inputs to the documented runtime build. License and notice files for dependencies that are included in the vendored runtime subset remain in the repository. If a future source or binary package adds any of the omitted upstream components, its corresponding license and notice materials must be included as well.
+
+The README now includes the required visible credit **“SwitchRecomp by MZ Labs.”** The upstream notice separately requires the startup screen to show the SwitchRECOMP logo and the unchanged readable text `SwitchRECOMP (c) 2026 MZ Labs`. That startup-screen behavior has not been verified for the source-built runtime because it currently does not reach its first frame. Preserve the requirement and do not treat this documentation update as proof that the runtime satisfies it.

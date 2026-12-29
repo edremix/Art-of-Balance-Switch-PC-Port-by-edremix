@@ -7,5 +7,14 @@
   "compilerVersion": "clang version 23.1.7 (https://github.com/llvm/llvm-project.git 6532c21545b74e8dbc62183785d397da73e2442e)",
   "compilerSha256": "52d71f40514a420c7f3aca15cd8ab9e3f61a31e7b942e82fcf0378fa1d3dea58",
   "outputSha256": "10d3fbd8a6a08dcf6938e38abec4969b0da81f2e013683a543af6a05155997b5",
-  "recompLauncherSecurityReview": "OPEN - pending RecompLauncher team review"
+  "recompLauncherSecurityReview": "OPEN - pending RecompLauncher team review",
+  "artifactStatus": "Local candidate built from source; not the published v1.2.8 runtime and not release-ready.",
+  "optionalRuntimeLibraries": {
+    "runtime/snxvk/libsnxvk.a": "absent; native Vulkan renderer not linked",
+    "runtime/spvc/win/libspvc.a": "absent; LSFG uses the stub",
+    "runtime/opus/win/libopus.a": "absent; runtime built with SWR_NO_OPUS",
+    "runtime/oh264/win/libdecoder.a, libcommon.a, libopenh264.a": "absent; runtime built with SWR_NO_H264",
+    "runtime/vp9/win/libvpx.a": "absent; VP9 decoder not linked"
+  },
+  "firstFrameValidation": "Failed locally: 0 rendered frames with the source-built runtime; the same game inputs rendered with the distinct historical v1.2.8 runtime."
 }
