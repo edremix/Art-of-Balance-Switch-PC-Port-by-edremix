@@ -49,10 +49,29 @@ Follow-up local debugger sampling showed the guest main thread entering a termin
 
 The prior v1.2.8 project README says that the release used the known-good runtime and deliberately left out `Build-Runtime.ps1` because rebuilding with the then-available local compiler output reproduced the black-screen regression. The v1.2.7 changelog also records resolving RecompLauncher’s black screen by staging the known-good v190 runtime beside the prepared game files. These historical notes agree with the controlled runtime comparison above. The later source branch reintroduced runtime rebuilding as a release step without a passing first-frame test; that release path must remain blocked until the runtime source/build is corrected and validated. The pinned-source runtime is **not ready for a replacement release** until its first-frame issue is fixed and retested. The previously published v1.2.8 files were not changed.
 
+## User-confirmed gameplay smoke test
+
+On the installed RecompLauncher build, the user confirmed these Windows gameplay checks:
+
+| Check | Result |
+|---|---|
+| Xbox controller over Bluetooth | Windows joy.cpl detected the controller; LB + RB entered the game's menu. |
+| Physics interaction | A wooden block could be picked up, moved over the basin, released, and then fell/rested as expected. |
+| Level transition | B returned to the level selection screen; selecting a neighboring level loaded it correctly. |
+
+This is a user-confirmed smoke test on the user's PC, not a full-game or cross-machine test. Compatibility with an actual older save remains unverified because no old save was available for migration testing.
+
+## Windows window-title correction
+
+The draft PR changes the Win32 backend to show the fixed title `Art of Balance`, independent of the executable filename. This addresses RecompLauncher installations that stage the runtime under a name such as `Aob-Audio-Update.exe`.
+
+The changed source has not yet been built and exercised in a game window. The known source-runtime first-frame stall described above remains a blocker for validating that change in a newly built executable. The already-installed build's successful gameplay smoke test does not verify this source edit.
+
 ## Not verified
 
-- Gameplay from the pinned-source runtime, including menus, audio, controller input, and physics. The successful v1.2.8 test confirms startup/rendering and active music but is not a full gameplay, controller, or physics verification.
 - Full-game completion or testing on another PC.
+- Migration from an actual older save file.
+- A successful first-frame/gameplay run from the newly source-built runtime, including verification of the new window title. The source-built runtime and the unmodified prebuilt v190 runtime still stall at zero frames in the documented test.
 - A reproducible source-to-binary mapping for the published v1.2.8 assets.
 - Clearance of the separate RecompLauncher security review.
 
