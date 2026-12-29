@@ -1,5 +1,5 @@
 param(
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.8-Source.zip')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.9-Source.zip')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,7 +12,7 @@ if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) { [IO.Director
 
 $files = @(
   '.gitignore', 'AobRecompLauncher.cs', 'ArtOfBalance.ico',
-  'Aob-Audio-Update.ini', 'Aob-Launcher.ps1', 'Aob-Launcher.cmd', 'Build-Installer.ps1', 'Build-PortableZip.ps1', 'Build-RecompLauncher.ps1', 'Build-Runtime.ps1', 'Build-SourceZip.ps1', 'Copy-SwitchRecompSources.ps1', 'Build-Release.ps1', 'Test-GameImport.ps1',
+  'Art-of-Balance.ini', 'Aob-Launcher.ps1', 'Aob-Launcher.cmd', 'Build-Installer.ps1', 'Build-PortableZip.ps1', 'Build-RecompLauncher.ps1', 'Build-Opus.ps1', 'Build-Runtime.ps1', 'Build-SourceZip.ps1', 'Copy-SwitchRecompSources.ps1', 'Build-Release.ps1', 'Test-GameImport.ps1',
   'CHANGELOG.md', 'Installation Guide.md', 'InstallerSource-Bootstrapper.cs', 'LICENSE.txt', 'NOTICE.txt', 'README.md',
   'RecompLauncher Setup.md', 'SECURITY.md', 'Setup Guide.md', 'libopus-LICENSE.txt', 'recomplauncher.json', 'UPSTREAM-SWITCHRECOMP.md'
 )

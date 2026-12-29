@@ -4,6 +4,7 @@
 /* sm, am, set, time, acc, apm and a bunch of stub services that just say ok (nifm, shop, prepo...) */
 #include "rt.h"
 #include "audio.h"
+#include "aob_profile_jpeg.h"
 #include <math.h>
 
 KShmem* kshmem_new(u64 size, const char* name);
@@ -499,8 +500,11 @@ static int profile_disp(SvcObj* o, IpcCtx* c){
       if(c->cmd==0){ u64 a,s; buf_out(c,0,&a,&s); if(a){ memset(GP(a),0,s); } }
       u8 base[0x38]; memset(base,0,sizeof base); memcpy(base,g_user_id,16); u64 ts=1600000000; memcpy(base+0x10,&ts,8); strcpy((char*)base+0x18,"Player");
       outbytes(c,base,0x38); return 0; }
-    case 10: out32(c,0); return 0;
-    case 11: out32(c,0); return 0;
+    case 10: out32(c,(u32)sizeof aob_profile_jpeg); return 0; /* GetImageSize */
+    case 11: { /* LoadImage: a minimal, original placeholder JPEG for the selected PC profile. */
+      u64 a,s; buf_out(c,0,&a,&s);
+      if(a && s){ u64 n=s<sizeof aob_profile_jpeg? s : sizeof aob_profile_jpeg; memcpy(GP(a),aob_profile_jpeg,(size_t)n); }
+      out32(c,(u32)sizeof aob_profile_jpeg); return 0; }
   }
   return stub_ok(o,c); }
 
@@ -903,6 +907,9 @@ static int hwopus_dec(SvcObj* o, IpcCtx* c){
     smp= h->ms? opus_multistream_decode((OpusMSDecoder*)h->dec,in+8,(opus_int32)size,(opus_int16*)GP(oa),cap,0)
               : opus_decode((OpusDecoder*)h->dec,in+8,(opus_int32)size,(opus_int16*)GP(oa),cap,0);
     if(smp<0){ static int said; if(said<4){ said++; LOG("audio: opus packet of %u bytes failed to decode (%d)\n",size,smp); } return OPUS_ERR; }
+#ifdef SWR_AOB_MUSIC
+    if(smp>0){ extern void aob_music_native_packet(void); aob_music_native_packet(); }
+#endif
   } else
 #endif
   { smp=opus_samples(in+8,size,h->rate); u64 bytes=(u64)smp*h->ch*2; if(bytes>os) bytes=os; if(oa) memset(GP(oa),0,(size_t)bytes); }

@@ -9,6 +9,9 @@ __pycache__/
 *.py[cod]
 Aob-Audio-Update_code.dll
 /Aob-Audio-Update.exe
+/Art-of-Balance.exe
+/Art-of-Balance_code.dll
+/Art-of-Balance_data/
 /AobRecompLauncher.exe
 /Art-of-Balance-PC-Port-v*-Setup.exe
 /Art-of-Balance-PC-Port-v*-Windows-x64.zip

@@ -75,6 +75,16 @@ static int host_open(void){ sdl_lib=dlopen("libSDL2-2.0.so.0",RTLD_NOW|RTLD_LOCA
 static void host_write(const float* samples,unsigned frames){
   if(!frames || frames>SWR_AUDIO_FRAMES) return;
   pm_lock(&host_lock); if(!host_tried){ host_tried=1; host_ready=host_open(); }if(!host_ready){ pm_unlock(&host_lock); return; }
+#ifdef SWR_AOB_MUSIC
+  /* Drive the compatibility track from the real output clock; guest IPC can arrive in render-bound bursts. */
+  float music_pcm[SWR_AUDIO_FRAMES*2];
+  if(g_title_id==0x01008ec006be2000ULL){
+    memcpy(music_pcm,samples,frames*2*sizeof(float));
+    extern int aob_music_mix(float*,unsigned);
+    aob_music_mix(music_pcm,frames);
+    samples=music_pcm;
+  }
+#endif
 #if defined(_WIN32)
   unsigned k=host_next; WAVEHDR* h=&hdr[k];
   /* the output worker holds on to this packet until the device has a free slot */
