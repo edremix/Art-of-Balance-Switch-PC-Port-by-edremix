@@ -940,7 +940,21 @@ static Sh* shader_get(u64 gva_code, int stage, u32 attr_int, u32 attr_sint){
   if(s->si.unsupported && strstr(s->si.first_unsupported,"untracked")){ static int nd; if(nd<8){ nd++; char fp[200]; plat_mkdir("captures"); plat_mkdir("captures/failed");
       snprintf(fp,sizeof fp,"captures/failed/%016llx_%s.bin",(unsigned long long)h,stage==ST_VS?"vs":"fs"); aw_write(fp,code,0x10000,0);
       LOG("shader %016llx saved to %s (send it so the missing texture can be analyzed)\n",(unsigned long long)h,fp); } }
+  // Art of Balance's two deferred framebuffer passes use integer pixel coordinates.
+  // Keep the frame-buffer fetch aligned on AMD's GLSL compiler.
+  if(src && stage==ST_FS && (h==0x8a468e315f3a42d5ULL || h==0x0e8afbdf3b3f098aULL)){
+    int light=h==0x8a468e315f3a42d5ULL;
+    for(int k=0;k<(light?4:1);k++){
+      char old[160], rep[128];
+      sprintf(old,"texture(tex%d, vec2(uintBitsToFloat(r%d),uintBitsToFloat(r%d)))",k,light?6:1,light?7:2);
+      sprintf(rep,"texelFetch(tex%d, ivec2(gl_FragCoord.xy), 0)",k);
+      char* at=strstr(src,old);
+      if(at && strlen(rep)<=strlen(old)){memset(at,' ',strlen(old));memcpy(at,rep,strlen(rep));}
+    }
+  }
   src=sh_post(src,stage);
+  // AMD's GLSL compiler crashes on an unused SWR_RS uniform block in this fragment shader.
+  if(src && stage==ST_FS){char* q=strstr(src,"layout(std140, binding=83) uniform SWR_RS { vec4 swr_rs; };"); if(q && !strstr(q+strlen("layout(std140, binding=83) uniform SWR_RS { vec4 swr_rs; };"),"swr_rs")) memset(q,32,strlen("layout(std140, binding=83) uniform SWR_RS { vec4 swr_rs; };"));}
   if(!src) s->failed=1;
   s->src=src; src=NULL;   /* only compiled if it isn't in the disk cache */
   { static int dump=-1; if(dump<0){ dump=getenv("SWR_DUMP_SHADERS")!=NULL; } if(dump && s->src){ char pth[256]; snprintf(pth,sizeof pth,"shader_%016llx_%d.glsl",(unsigned long long)h,stage); FILE* f=fopen(pth,"w"); if(f){ fputs(s->src,f); fclose(f);} } }
@@ -2570,6 +2584,33 @@ static int g_skip_frame;
 /* fps_limit=30: every other image is skipped too, the game keeps its 60 steps a second */
 static int frame_skip_count(void){ extern int g_opt_fps; int n=g_opt_frame_skip; if(g_opt_fps==30 && n<1) n=1; return n; }
 
+/* Art of Balance draws a full-resolution scene, then runs a half-size depth-of-field copy over it.
+   Keep that copy from replacing the scene; the game UI is drawn afterward as usual. */
+static int aob_skip_blur_copy(GpuChannel* ch, Sh* fs, u32 count){
+  if(g_title_id!=0x01008ec006be2000ULL || !g_rt[0]) return 0;
+  Tex* target=g_rt[0];
+  if(fs->hash==0x7c07fdb1f0cb5e68ULL && count==3){
+    target->wfs=fs->hash;
+    target->wframe=g_frame;
+    return 0;
+  }
+    if(fs->hash!=0x5bf37f7b8ee0ca01ULL || fs->si.ntex!=1) return 0;
+  u32* r=ch->r3d;
+  u64 tic_base=((u64)r[0x55D]<<32)|r[0x55E];
+  u32 handle=sh_tex_handle(4,r[0x982],&fs->si.tex[0]);
+  u32 tic[8]={0};
+  gmem_read(tic_base+(handle&0xFFFFF)*32ull,tic,32);
+  Tex* source=tex_find_rt(((u64)(tic[2]&0xFFFF)<<32)|tic[1]);
+  if(!source || source->wfs!=0x7c07fdb1f0cb5e68ULL || source->wframe!=g_frame) return 0;
+  u32 tw2=2*source->w, th2=2*source->h;
+  u32 dw=target->w>tw2? target->w-tw2 : tw2-target->w;
+  u32 dh=target->h>th2? target->h-th2 : th2-target->h;
+  if(target->w<640 || dw>16 || dh>2) return 0;
+  static int logged;
+    if(!logged){ logged=1; LOG("AOB: skipped depth-of-field copy (draw count %u); kept %ux%u scene\n",count,target->w,target->h); }
+  return 1;
+}
+
 void r3d_draw_gl(GpuChannel* ch, int indexed, u32 topology, u32 first, u32 count, u32 base_vertex, u32 base_instance, u32 instances){
   if(!swr_render_enabled(ch->r3d)){ static int said; if(said<4){ said++; u32* q=ch->r3d; LOG("gpu: draw skipped by render enable (modes %u/%u, override %u)\n",q[0x4e]&7,q[0x556]&7,q[0x651]&3); } return; }
   if(g_cb_owner!=(int)ch->id && !getenv_cached_sharedcb()) cb_switch(ch);
@@ -2623,6 +2664,7 @@ void r3d_draw_gl(GpuChannel* ch, int indexed, u32 topology, u32 first, u32 count
         (r[0x800]&1)?" VertexA":"",(r[0x810]&1)?" VertexB":"",(r[0x820]&1)?" TessCtrl":"",(r[0x830]&1)?" TessEval":"",(r[0x840]&1)?" Geometry":"",(r[0x850]&1)?" Fragment":""); } } trace_note("DRAW SKIPPED: link failed vs=%016llx fs=%016llx\n",(unsigned long long)vs->hash,(unsigned long long)fs->hash); return; } }
   g_draw_layered=vs->si.writes_layer || (gs && gs->si.writes_layer);
   TM(TM_STATE,bind_framebuffer(ch));
+  if(aob_skip_blur_copy(ch,fs,count)) return;
   { extern int g_opt_diag; if(g_opt_diag) rt_note_writer(ch,fs,code); }
   if(g_nrt && g_rt[0]){ g_last_cw=g_rt[0]->w; g_last_ch=g_rt[0]->h; }
   { extern int g_opt_shadows; /* shadows=0: skip depth-only passes at a different size (shadow maps) */
@@ -2787,7 +2829,19 @@ static GLuint g_blit_prog, g_cpu_tex; static int g_cpu_w, g_cpu_h;
 static GLuint g_last_present_tex; static int g_last_flip, g_last_w, g_last_h; static int g_last_is_rt;
 static u64 g_present_guest_ns; /* when the game presented it, before the GPU queue delay */
 static const char* BLIT_VS="#version 430 core\nout vec2 uv; uniform vec4 xf; void main(){ vec2 p=vec2((gl_VertexID&1)*2.0-1.0,(gl_VertexID>>1)*2.0-1.0); uv=(p*0.5+0.5)*xf.zw+xf.xy; gl_Position=vec4(p,0.0,1.0); }";
-static const char* BLIT_FS="#version 430 core\nin vec2 uv; out vec4 o; layout(binding=0) uniform sampler2D t; void main(){ o=vec4(texture(t,uv).rgb,1.0); }";
+static const char* BLIT_FS=
+  "#version 430 core\n"
+  "in vec2 uv; out vec4 o; layout(binding=0) uniform sampler2D t; uniform float sharp;\n"
+  "vec3 cas(vec3 c,vec3 n,vec3 s,vec3 e,vec3 w,float k){"
+  "vec3 mn=min(c,min(min(n,s),min(e,w))),mx=max(c,max(max(n,s),max(e,w)));"
+  "vec3 a=sqrt(clamp(min(mn,1.0-mx)/max(mx,vec3(1e-4)),0.0,1.0));"
+  "vec3 wt=-a*mix(0.125,0.2,k);return clamp((c+(n+s+e+w)*wt)/(1.0+4.0*wt),0.0,1.0);}\n"
+  "void main(){ vec3 c=texture(t,uv).rgb; if(sharp>0.0){"
+  "ivec2 sz=textureSize(t,0),q=clamp(ivec2(uv*vec2(sz)),ivec2(0),sz-1);"
+  "c=cas(c,texelFetch(t,clamp(q+ivec2(0,-1),ivec2(0),sz-1),0).rgb,"
+  "texelFetch(t,clamp(q+ivec2(0,1),ivec2(0),sz-1),0).rgb,"
+  "texelFetch(t,clamp(q+ivec2(1,0),ivec2(0),sz-1),0).rgb,"
+  "texelFetch(t,clamp(q+ivec2(-1,0),ivec2(0),sz-1),0).rgb,sharp); } o=vec4(c,1.0); }";
 volatile i32 g_vi_crop[4]; volatile u32 g_vi_transform;   /* crop/transform from QueueBuffer */
 #ifdef _WIN32
 /* ============================================================ F7 recorder
@@ -2994,6 +3048,7 @@ static void screen_quad(GLuint tex, const float* xf, int tw, int th){
   glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
   { static const GLint idm[4]={GL_RED,GL_GREEN,GL_BLUE,GL_ALPHA}; glTexParameteriv(GL_TEXTURE_2D,GL_TEXTURE_SWIZZLE_RGBA,idm); }
   { static GLint xl=-2; static GLuint xp; if(xl==-2 || xp!=g_blit_prog){ xl=glGetUniformLocation(g_blit_prog,"xf"); xp=g_blit_prog; } glUniform4fv(xl,1,xf); }
+  { extern int g_opt_sharp; static GLint sl=-2; static GLuint sp; if(sl==-2 || sp!=g_blit_prog){ sl=glGetUniformLocation(g_blit_prog,"sharp"); sp=g_blit_prog; } if(sl>=0) glUniform1f(sl,(float)g_opt_sharp/100.0f); }
   glBindVertexArray(g_scratch_vao); glDrawArrays(GL_TRIANGLE_STRIP,0,4);
   rec_capture(tex,xf,tw,th); shot8_capture(tex,xf,tw,th); glUseProgram(g_blit_prog); glBindFramebuffer(GL_FRAMEBUFFER,0); glBindTexture(GL_TEXTURE_2D,tex);
   glTexParameteri(GL_TEXTURE_2D,0x8A48,0x8A49); }   /* restore DECODE for when the game samples it */

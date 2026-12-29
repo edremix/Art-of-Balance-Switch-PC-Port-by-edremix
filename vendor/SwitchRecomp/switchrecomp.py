@@ -290,13 +290,36 @@ def build_runtime(cc, out, target_win, backend, say, opt='2'):
     # hwopus: libopus (BSD), same rule as OpenH264
     op = os.path.join(RT, 'opus', 'win' if target_win else 'lin')
     opus = os.path.isfile(os.path.join(op, 'libopus.a')) and backend in ('win32', 'x11', 'headless')
+    # Art of Balance stores its looped background tracks as Nintendo-wrapped Opus files.
+    # When libopus is available, compile the small title-specific fallback mixer too.
+    aob_music = opus and target_win and backend == 'win32'
+    if aob_music: srcs += [os.path.join(RT, 'aob_music.c')]
     # VP9 WebM movies: indexed from RomFS and decoded with libvpx (BSD), linked when runtime/vp9/<os>/libvpx.a exists
     vp = os.path.join(RT, 'vp9', 'win' if target_win else 'lin')
     vp9 = os.path.isfile(os.path.join(vp, 'libvpx.a')) and backend in ('win32', 'x11', 'headless')
-    cmd = [cc] + ([] if target_win else ['-std=gnu17']) + ['-O' + opt, '-w', '-fno-strict-aliasing', '-Wl,-S', '-I', RT, '-I', os.path.join(RT, 'bcn'), '-I', os.path.join(RT, 'spvc'), '-I', os.path.join(RT, 'oh264', 'include'), '-I', os.path.join(RT, 'opus', 'include')] + srcs + ['-o', out]
+    cc_flags = []
+    # Clang can build the MinGW runtime when pointed at a complete GCC target
+    # toolchain. This keeps the Windows subsystem and GNU C++ runtime flags valid.
+    gcc_toolchain = os.environ.get('SWR_GCC_TOOLCHAIN')
+    if target_win and gcc_toolchain and 'clang' in os.path.basename(cc).lower():
+        gcc_triple = 'x86_64-w64-mingw32'
+        sysroot = os.path.join(gcc_toolchain, gcc_triple, 'sysroot')
+        gcc_versions = os.path.join(gcc_toolchain, 'lib', 'gcc', gcc_triple)
+        versions = [v for v in os.listdir(gcc_versions) if os.path.isdir(os.path.join(gcc_versions, v))] if os.path.isdir(gcc_versions) else []
+        if not os.path.isdir(os.path.join(sysroot, 'usr', 'include')) or not versions:
+            raise SystemExit('SWR_GCC_TOOLCHAIN does not contain a complete MinGW sysroot and GCC runtime.')
+        gcc_version = os.path.join(gcc_versions, sorted(versions)[-1])
+        cxx_headers = os.path.join(gcc_version, 'include', 'c++')
+        cc_flags = ['--target=x86_64-w64-windows-gnu', '--sysroot=' + sysroot,
+                    '-isystem', cxx_headers,
+                    '-isystem', os.path.join(cxx_headers, gcc_triple),
+                    '-isystem', os.path.join(sysroot, 'usr', 'include'),
+                    '-L', gcc_version, '-L', os.path.join(sysroot, 'usr', 'lib')]
+    cmd = [cc] + cc_flags + ([] if target_win else ['-std=gnu17']) + ['-O' + opt, '-w', '-fno-strict-aliasing', '-Wl,-S', '-I', RT, '-I', os.path.join(RT, 'bcn'), '-I', os.path.join(RT, 'spvc'), '-I', os.path.join(RT, 'oh264', 'include'), '-I', os.path.join(RT, 'opus', 'include')] + srcs + ['-o', out]
     if target_win and backend == 'win32': cmd += ['-DSWR_RECORD_AUDIO']
     if not h264: cmd += ['-DSWR_NO_H264']
     if not opus: cmd += ['-DSWR_NO_OPUS']
+    if aob_music: cmd += ['-DSWR_AOB_MUSIC']
     if vp9: cmd += ['-DSWR_HAVE_VP9', '-I', os.path.join(RT, 'vp9', 'include')]
     if spvc: cmd += [spvc]
     if h264: cmd += h264_libs

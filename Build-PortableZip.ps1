@@ -1,5 +1,5 @@
 param(
-  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.8-Windows-x64.zip')
+  [string]$OutputPath = (Join-Path $PSScriptRoot 'artifacts\Art-of-Balance-PC-Port-v1.2.9-Windows-x64.zip')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -9,7 +9,7 @@ $root = [IO.Path]::GetFullPath($PSScriptRoot)
 $output = [IO.Path]::GetFullPath($OutputPath)
 $outputDir = [IO.Path]::GetDirectoryName($output)
 if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) { [IO.Directory]::CreateDirectory($outputDir) | Out-Null }
-$required = @('Aob-Audio-Update.exe','Aob-Audio-Update.ini','Aob-Launcher.ps1','Aob-Launcher.cmd','ArtOfBalance.ico','recomplauncher.json','RecompLauncher Setup.md','LICENSE.txt','NOTICE.txt','libopus-LICENSE.txt')
+$required = @('Art-of-Balance.exe','Art-of-Balance.ini','Aob-Launcher.ps1','Aob-Launcher.cmd','ArtOfBalance.ico','recomplauncher.json','RecompLauncher Setup.md','LICENSE.txt','NOTICE.txt','libopus-LICENSE.txt')
 foreach ($relative in $required) { if (-not (Test-Path -LiteralPath (Join-Path $root $relative) -PathType Leaf)) { throw "Required build input is missing: $relative" } }
 
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('aob-portable-' + [Guid]::NewGuid().ToString('N'))

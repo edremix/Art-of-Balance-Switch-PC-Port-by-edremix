@@ -29,7 +29,7 @@
     {
       "id": "main",
       "format": "ini",
-      "file": [{ "path": "{install}/Aob-Audio-Update.ini" }],
+      "file": [{ "path": "{install}/Art-of-Balance.ini" }],
       "new": {
         "Display/docked": "1",
         "Display/fullscreen": "0",
@@ -42,7 +42,7 @@
         "Graphics/dynamic_resolution": "0",
         "Graphics/renderer": "opengl",
         "Graphics/anisotropy": "0",
-        "Graphics/sharpen": "0",
+        "Graphics/sharpen": "40",
         "Performance/fps_limit": "1",
         "Performance/forced_vsync": "0",
         "Performance/shader_thread": "0",
@@ -52,7 +52,7 @@
         "Frame generation/lsfg_flow": "0.5",
         "Frame generation/lsfg_resolution": "720",
         "Audio/audio_slowdown": "1",
-        "Audio/aob_music_volume": "0.45",
+        "Audio/aob_music_volume": "1.00",
         "Debug/game_code_path": "",
         "Debug/game_data_path": ""
       }
@@ -133,7 +133,7 @@
       "label": "Background music volume",
       "group": "Audio",
       "slider": { "key": "Audio/aob_music_volume", "min": 0, "max": 1, "step": 0.05, "format": "%.2f" },
-      "defaults": { "Audio/aob_music_volume": "0.45" }
+      "defaults": { "Audio/aob_music_volume": "1.00" }
     },
     {
       "id": "frame_generation",
@@ -147,5 +147,5 @@
       "defaults": { "Frame generation/lsfg": "0" }
     }
   ],
-  "saves": ["{data}/game-files/Aob-Audio-Update_data/save/user"]
+  "saves": ["{data}/game-files/Art-of-Balance_data/save/user"]
 }

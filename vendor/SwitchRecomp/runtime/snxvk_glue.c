@@ -196,7 +196,7 @@ void snxvk_cpu_map_end(u64 addr, u64 size, int changed){ if(!g_snxvk_on) return;
 /* what the renderer's present pass asks of Metroid Dread Recomp's front end: no HDR, FXAA, FPS counter or skip
    prompt in this runtime */
 int backend_hdr_peak_nits(void){ return 0; }
-int g_opt_hdr, g_opt_hdr_paper=200, g_opt_hdr_peak, g_opt_aa, g_opt_sharp, g_opt_show_fps, g_opt_aniso=16;
+int g_opt_hdr, g_opt_hdr_paper=200, g_opt_hdr_peak, g_opt_aa, g_opt_show_fps, g_opt_aniso=16;
 volatile int g_skip_prompt; volatile float g_skip_hold;
 int fps_overlay_rects(int W, int H, int (*r)[5], int max){ (void)W; (void)H; (void)r; (void)max; return 0; }
 int skip_prompt_rgba(u8** px, int* w, int* h, int* tw){ (void)px; (void)w; (void)h; (void)tw; return -1; }

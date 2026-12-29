@@ -16,10 +16,14 @@ $skippedBuildOutput = 0
 foreach ($file in $files) {
   $relative = $file.FullName.Substring($source.Length).TrimStart('\')
   $segments = $relative -split '[\\/]'
-  if ($segments -match '^(?i:exefs|romfs|[^\\/]+_data|__pycache__)$' -or
+  if ($segments -match '^(?i:exefs|romfs|[^\\/]+_data)$' -or
       $file.Name -match '(?i)_code\.dll$' -or
       $file.Extension -match '(?i)^\.(nup|nsp|xci|nca|nro|sav)$') {
     throw "Refusing to package game-specific files from SwitchRecomp: $relative"
+  }
+  if ($segments -match '^(?i:__pycache__)$') {
+    $skippedBuildOutput++
+    continue
   }
   if ($file.Extension -match '(?i)^\.(exe|dll|pyc|pyo|o|obj|a|lib)$' -or $file.Name -match '(?i)^t\d+\.c$') {
     $skippedBuildOutput++

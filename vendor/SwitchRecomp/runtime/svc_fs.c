@@ -152,6 +152,12 @@ int romfs_read(u64 off, void* dst, u64 size){
     if(!f->logged){ f->logged=1; LOG("romfs: %s (%.1f KB)\n",f->path+g_romdir_len,(double)f->size/1024.0); }
     FILE* fp=rf_open(f->path);
     if(!fp || plat_pread(fp,d,n,off-f->off)<(int)n){ memset(d,0,n); }
+#ifdef SWR_AOB_MUSIC
+    else if(off==f->off && n==f->size){
+      extern void aob_music_load(const char*,const u8*,u64);
+      aob_music_load(f->path+g_romdir_len,d,n);
+    }
+#endif
     d+=n; off+=n; size-=n;
   }
   pm_unlock(&g_romlock);

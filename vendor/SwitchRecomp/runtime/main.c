@@ -25,7 +25,7 @@ volatile int g_quit;
 int g_frames;
 int g_opt_diag=0;
 int g_opt_docked=0, g_opt_lang=1, g_opt_res=1, g_opt_fps=1, g_opt_vsync=0, g_opt_drs=0;
-float g_opt_resf=1.0f; int g_opt_shadows=1; int g_opt_cmp_low=1; int g_opt_shader_thread=1; int g_opt_drv_excl=-1; int g_opt_shader_proc=-1; u32 g_loop_limit=16384; int g_opt_resdyn=0; int g_opt_prof=0; float g_opt_resmin=0.6f;
+float g_opt_resf=1.0f; int g_opt_shadows=1; int g_opt_sharp=40; int g_opt_cmp_low=1; int g_opt_shader_thread=1; int g_opt_drv_excl=-1; int g_opt_shader_proc=-1; u32 g_loop_limit=16384; int g_opt_resdyn=0; int g_opt_prof=0; float g_opt_resmin=0.6f;
 static char g_hints_path[1200];
 
 /* ============================================================ exports for the generated code */
@@ -166,16 +166,21 @@ static void ini_store(const char* k, const char* v){ for(int i=0;i<g_ini_n;i++) 
 static const char* ini_get(const char* k, const char* def){ for(int i=0;i<g_ini_n;i++) if(!strcmp(g_ini_k[i],k)) return g_ini_v[i]; return def; }
 
 static void ini_apply(const char* k, const char* v){
+    extern int g_opt_sharp;
     if(!strcmp(k,"docked")) g_opt_docked=atoi(v);
     else if(!strcmp(k,"language")) g_opt_lang=atoi(v);
     else if(!strcmp(k,"keyboard_text")){ extern char g_opt_swkbd[64]; snprintf(g_opt_swkbd,sizeof g_opt_swkbd,"%s",v); }
     else if(!strcmp(k,"log")) g_verbose=atoi(v);
     else if(!strcmp(k,"diag")) g_opt_diag=atoi(v);
     else if(!strcmp(k,"audio_slowdown")) g_opt_audio_slowdown=atoi(v)!=0;
+#ifdef SWR_AOB_MUSIC
+    else if(!strcmp(k,"aob_music_volume")){ extern void aob_music_set_volume(const char*); aob_music_set_volume(v); }
+#endif
     else if(!strcmp(k,"smooth_recording")) g_opt_rec_smooth=atoi(v);
     else if(!strcmp(k,"recording_fps")){ g_opt_rec_fps=atoi(v); if(g_opt_rec_fps<15) g_opt_rec_fps=15; if(g_opt_rec_fps>60) g_opt_rec_fps=60; }
     else if(!strcmp(k,"fps_limit")){ g_opt_fps=atoi(v); if(g_opt_fps!=30 && g_opt_fps<60 && g_opt_fps!=0) g_opt_fps=60; }
     else if(!strcmp(k,"resolution")){ g_opt_resf=(float)atof(v); if(g_opt_resf<0.25f) g_opt_resf=0.25f; if(g_opt_resf>4) g_opt_resf=4; }
+    else if(!strcmp(k,"sharpen")){ g_opt_sharp=atoi(v); if(g_opt_sharp<0) g_opt_sharp=0; if(g_opt_sharp>100) g_opt_sharp=100; }
     else if(!strcmp(k,"shadows")) g_opt_shadows=atoi(v);
     else if(!strcmp(k,"fps_target")){ /* 30/20: draw every 2nd/3rd frame at normal game speed, 120: frame generation x2 */
       extern int g_opt_frame_skip; extern void lsfg_ini(const char*, const char*); int t=atoi(v);
@@ -229,6 +234,7 @@ static const IniOpt INI_INPUT[]={
 
 static const IniOpt INI_GRAPHICS[]={
   {"resolution","1","Internal 3D resolution: 1 = native, 2 = double, 0.75 / 0.5 = faster (applies live)"},
+  {"sharpen","40","OpenGL CAS sharpening: 0 = off, 100 = strongest; 40 is a mild default"},
   {"dynamic_resolution","0","1 = lower the resolution automatically when the GPU can't keep up (down to dynamic_resolution_min)"},
   {"dynamic_resolution_min","0.6","Lowest internal resolution allowed by dynamic_resolution"},
   {"game_dynamic_resolution","0","1 = let the game lower its own resolution like on the console (0 = always full resolution)"},
@@ -248,7 +254,7 @@ static const IniOpt INI_PERF[]={
   {NULL,NULL,NULL}};
 
 static const IniOpt INI_FG[]={
-  {"lsfg","1","In-game frame generation (LSFG). Uses Lossless.dll from an installed Lossless Scaling\n;   (copy it into this folder or set lsfg_dll). Only generates frames when the game is below lsfg_target"},
+  {"lsfg","0","In-game frame generation (LSFG, off by default for stable output). Uses Lossless.dll from an installed Lossless Scaling\n;   (copy it into this folder or set lsfg_dll). Only generates frames when the game is below lsfg_target"},
   {"lsfg_target","60","Target FPS for frame generation"},
   {"lsfg_multiplier","2","2 = x2, 3 = x3, 4 = x4"},
   {"lsfg_flow","0.5","Flow scale: 1 = best quality, 0.5 = faster (recommended on integrated GPUs)"},
@@ -260,6 +266,9 @@ static const IniOpt INI_FG[]={
 
 static const IniOpt INI_AUDIO[]={
   {"audio_slowdown","1","1 = slow live audio smoothly when the PC cannot keep up; retain every queued sample (F1)"},
+#ifdef SWR_AOB_MUSIC
+  {"aob_music_volume","1.00","Art of Balance background music through the compatibility mixer (0.0 to 1.0)"},
+#endif
   {NULL,NULL,NULL}};
 static const IniOpt INI_REC[]={
   {"smooth_recording","1","1 = F7 recordings are always smooth: the game runs in slow motion while recording\n;   if the PC can't keep up, but the exported video plays at normal speed with no stutter"},
@@ -451,10 +460,13 @@ int swr_main(int argc, char** argv){
     extern u64 g_sysres_size; char q[1200]; snprintf(q,sizeof q,"%sexefs/main.npdm",g_datadir); FILE* f=fopen(q,"rb");
     if(f){ u8 h[0x20]; if(fread(h,1,0x20,f)==0x20 && !memcmp(h,"META",4)){ u32 v; memcpy(&v,h+0x14,4); g_sysres_size=v; } fclose(f); }
     LOG("npdm: system resource %.1f MB\n",g_sysres_size/1048576.0); }
-  services_init(); romfs_init(); gpu_init(); { extern void snxvk_gpu_init(void); snxvk_gpu_init(); }
+  LOG("startup: services_init\n"); services_init();
+  LOG("startup: romfs_init\n"); romfs_init();
+  LOG("startup: gpu_init\n"); gpu_init(); { extern void snxvk_gpu_init(void); snxvk_gpu_init(); }
   { extern void hle_install(void); hle_install(); }
-  video_init(g_mod->title? g_mod->title : g_exename);
+  LOG("startup: video_init\n"); video_init(g_mod->title? g_mod->title : g_exename);
   { extern void plat_prof_start(int); if(g_opt_prof){ plat_prof_start(0); LOG("profile: active (profile.txt every 10 s)\n"); } }
+  LOG("startup: launch main thread\n");
   kernel_run_main(g_mod->mods[0].base+g_mod->mods[0].text_off,g_mod->main_stack?g_mod->main_stack:0x100000,(int)g_mod->main_prio,(int)g_mod->main_core);
   /* 60Hz frontend loop */
   u64 next=plat_ns(); int tick=0;

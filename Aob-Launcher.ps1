@@ -3,8 +3,14 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
-$iniPath = Join-Path $base 'Aob-Audio-Update.ini'
-$exePath = Join-Path $base 'Aob-Audio-Update.exe'
+$iniPath = Join-Path $base 'Art-of-Balance.ini'
+$legacyIniPath = Join-Path $base 'Aob-Audio-Update.ini'
+$exePath = Join-Path $base 'Art-of-Balance.exe'
+$codePath = Join-Path $base 'Art-of-Balance_code.dll'
+$dataPath = Join-Path $base 'Art-of-Balance_data'
+if (-not (Test-Path -LiteralPath $iniPath) -and (Test-Path -LiteralPath $legacyIniPath)) {
+  Copy-Item -LiteralPath $legacyIniPath -Destination $iniPath
+}
 $script:iniText = [System.IO.File]::ReadAllText($iniPath)
 $nl = [Environment]::NewLine
 
@@ -120,8 +126,8 @@ $display.Controls.Add($aniso)
 
 $display.Controls.Add((New-Label 'Sharpening' 18 333))
 $sharpen = New-Combo @('Off', '10%', '20%', '30%', '40%', '50%', '75%', '100%') 245 333 340
-$sharpLabels = @{ '0'='Aus'; '10'='10%'; '20'='20%'; '30'='30%'; '40'='40%'; '50'='50%'; '75'='75%'; '100'='100%' }
-Select-ComboValue $sharpen ($sharpLabels[(Get-IniValue 'sharpen' '0')])
+$sharpLabels = @{ '0'='Off'; '10'='10%'; '20'='20%'; '30'='30%'; '40'='40%'; '50'='50%'; '75'='75%'; '100'='100%' }
+Select-ComboValue $sharpen ($sharpLabels[(Get-IniValue 'sharpen' '40')])
 $display.Controls.Add($sharpen)
 
 $framegen = New-Object System.Windows.Forms.GroupBox
@@ -200,8 +206,8 @@ $audio.Controls.Add((New-Label 'Background music' 18 63))
 $music = New-Object System.Windows.Forms.TrackBar
 $music.Minimum = 0; $music.Maximum = 100; $music.TickFrequency = 10
 $music.Location = New-Object System.Drawing.Point(240, 56); $music.Size = New-Object System.Drawing.Size(285, 45)
-$musicValue = 45
-try { $musicValue = [int][Math]::Round([double]::Parse((Get-IniValue 'aob_music_volume' '0.45'), [Globalization.CultureInfo]::InvariantCulture) * 100) } catch {}
+$musicValue = 100
+try { $musicValue = [int][Math]::Round([double]::Parse((Get-IniValue 'aob_music_volume' '1.00'), [Globalization.CultureInfo]::InvariantCulture) * 100) } catch {}
 $music.Value = [Math]::Max(0, [Math]::Min(100, $musicValue))
 $musicText = New-Label ($music.Value.ToString() + '%') 536 62 55
 $music.Add_ValueChanged({ $musicText.Text = $music.Value.ToString() + '%' })
@@ -286,6 +292,10 @@ $start.Add_Click({
   try {
     & $saveSettings
     if (-not (Test-Path -LiteralPath $exePath)) { throw "Game executable not found: $exePath" }
+    if (-not (Test-Path -LiteralPath $codePath)) { throw "Game code not found: $codePath" }
+    if (-not (Test-Path -LiteralPath (Join-Path $dataPath 'romfs'))) { throw "Game data not found: $dataPath" }
+    # The runtime derives its sidecar paths from its own executable basename.
+    # Keep the matched Art-of-Balance_* names and do not pass ignored CLI paths.
     Start-Process -FilePath $exePath -WorkingDirectory $base
     $form.Close()
   }
