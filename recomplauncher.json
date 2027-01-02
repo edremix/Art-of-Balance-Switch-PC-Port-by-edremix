@@ -13,7 +13,8 @@
   ],
   "start": {
     "program": ["AobRecompLauncher.exe"],
-    "args": ["--play", "--data={data}"]
+    "args": ["--play", "--data={data}"],
+    "opens": "game"
   },
   "prepare": {
     "program": ["AobRecompLauncher.exe"],
